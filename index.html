@@ -393,14 +393,10 @@
         <div class="chat-card card">
           <div class="chat-head">
             <div><b>서준 코치</b><span>지금 대화는 이 기기에만 남아</span></div>
-            <span class="live-dot">●</span>
+            <div class="chat-head-right"><span class="live-dot">●</span><button class="talk-reset" id="talkReset" type="button">다른 고민</button></div>
           </div>
           <div class="chat-log" id="chatLog"></div>
-          <div class="chips concern-chips" id="concernChips"></div>
-          <form class="chat-form" id="chatForm">
-            <input type="text" id="chatInput" maxlength="300" placeholder="하고 싶은 말을 그대로 적어도 돼" autocomplete="off">
-            <button class="send-btn" type="submit" aria-label="보내기"><svg><use href="#i-send"/></svg></button>
-          </form>
+          <div class="talk-choices" id="talkChoices"></div>
         </div>
       </div>
 
@@ -705,6 +701,7 @@
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script src="js/data.js"></script>
+<script src="js/coach.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

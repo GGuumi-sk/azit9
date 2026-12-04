@@ -19,6 +19,7 @@
   const needed = () => ({
     v: 1, profile: null, attendance: [], stampsExtra: 0, points: 0,
     goals: [], works: [], notes: {}, hearts: [], chat: [], flips: [],
+    talk: { topic: null, path: [], deep: false, done: false },
     breaths: [], groundings: [], letters: [], labels: [], diary: [], music: [], storyLikes: [], storyNotes: {},
     days: {}, fortune: null, reportMeta: { org: '', memo: '' },
     games: { wait: { plays: 0, wins: 0, best: 0 }, focus: { plays: 0, bestAcc: 0, bestScore: 0 } }
@@ -448,116 +449,796 @@
     }
   };
   let wiz = null;
-  function newWiz() { return { step: 0, type: null, base: null, ing: null, timing: null, timingText: '', topping: null, plating: null, name: '', done: false }; }
-
+  function newWiz() {
+    return {
+      step: 0, type: null, base: null, ing: null, topping: null, plating: 0, name: '', done: false,
+      pours: {}, weight: 0, knead: 0, shape: null, oven: 0, baked: false, bakeTxt: '',
+      milk: 0, base2: 0, ice: 0, pour: 0, pourOk: false, overflow: false, shake: 0, decos: [], timing: null, timingText: ''
+    };
+  }
+  const BREAD_POURS = [
+    { id: 'flour', name: '밀가루', emo: '🌾', step: 25, max: 2, color: '#EFE4D2' },
+    { id: 'sugar', name: '설탕', emo: '🍬', step: 15, max: 1, color: '#F7F2E7' },
+    { id: 'butter', name: '버터', emo: '🧈', step: 15, max: 1, color: '#F1D08A' },
+    { id: 'egg', name: '달걀', emo: '🥚', step: 15, max: 1, color: '#EFC46A' }
+  ];
+  function wizSteps() { return wiz.type === 'drink' ? ['컵', '붓기', '흔들기', '데코'] : ['재료', '반죽', '오븐', '데코']; }
   function renderStepper() {
-    const names = ['종류', '베이스', '재료', '타이밍', '플레이팅', '이름'];
+    const names = ['종류'].concat(wiz.type ? wizSteps() : []);
     $('#stepper').innerHTML = names.map((n, i) => '<span class="' + (wiz.step === i ? 'is-on' : (wiz.step > i ? 'is-done' : '')) + '">' + (wiz.step > i ? '✓ ' : '') + n + '</span>').join('');
   }
-  function wizActions(back = true, nextLabel = '다음', nextId = 'wizNext', nextDisabled = false) {
+  function wizActions(back, nextLabel, nextId, nextDisabled) {
     return '<div class="wiz-actions">' + (back ? '<button class="wiz-back" data-wback><svg><use href="#i-arrow"/></svg> 이전</button>' : '<span></span>') +
-      '<button class="btn btn-primary" id="' + nextId + '"' + (nextDisabled ? ' disabled' : '') + '>' + nextLabel + ' <svg><use href="#i-arrow"/></svg></button></div>';
+      '<button class="btn btn-primary" id="' + (nextId || 'wizNext') + '"' + (nextDisabled ? ' disabled' : '') + '>' + (nextLabel || '다음') + ' <svg><use href="#i-arrow"/></svg></button></div>';
+  }
+  function bindBack(body) {
+    $$('[data-wback]', body).forEach((b) => b.onclick = () => { wiz.step = Math.max(0, wiz.step - 1); renderWizard(); });
+  }
+  function bindNext(body, gate) {
+    const nx = $('#wizNext', body);
+    if (!nx) return;
+    nx.onclick = () => {
+      if (gate && !gate()) return;
+      wiz.step = Math.min(wizSteps().length, wiz.step + 1);
+      renderWizard();
+    };
   }
   function renderWizard() {
+    if (!wiz) wiz = newWiz();
     renderStepper();
+    stopWizLoops();
     const body = $('#wizardBody');
+    if (!body) return;
     if (wiz.done) { body.innerHTML = wizResultHTML(); bindWizardResult(); return; }
-    if (wiz.step === 0) {
-      body.innerHTML = '<h2 class="wiz-title">오늘은 뭘 만들어볼까?</h2><p class="wiz-sub">빵이든 음료든, 손으로 만드는 건 언제나 네 편이야.</p>' +
-        '<div class="pick-grid two">' +
-        '<button class="pick-card wide" data-type="bread"><span class="emo">🍞</span><span><b>따뜻한 빵</b><small>반죽을 빚고, 오븐 앞에서 기다리는 시간</small></span></button>' +
-        '<button class="pick-card wide" data-type="drink"><span class="emo">☕</span><span><b>시그니처 음료</b><small>원두와 티를 고르고, 향을 쌓는 시간</small></span></button>' +
-        '</div>';
-      $$('[data-type]', body).forEach((b) => b.onclick = () => { wiz.type = b.dataset.type; wiz.step = 1; renderWizard(); });
-      return;
+    if (!wiz.type) return renderTypeStep(body);
+    if (wiz.type === 'bread') {
+      if (wiz.step <= 1) return renderBreadMeasure(body);
+      if (wiz.step === 2) return renderBreadKnead(body);
+      if (wiz.step === 3) return renderBreadOven(body);
+      return renderDecoStep(body);
     }
-    const T = W[wiz.type];
-    if (wiz.step === 1) {
-      body.innerHTML = '<h2 class="wiz-title">' + T.emo + ' 어떤 ' + (wiz.type === 'bread' ? '반죽' : '베이스') + '으로 시작할까?</h2><p class="wiz-sub">' + T.label + '의 첫 결을 골라줘.</p><div class="pick-grid">' +
-        T.bases.map((b) => '<button class="pick-card' + (wiz.base === b.id ? ' is-on' : '') + '" data-base="' + b.id + '"><b>' + b.name + '</b><small>' + b.note + '</small></button>').join('') +
-        '</div>' + wizActions(true, '이걸로', 'wizNext', !wiz.base);
-      $$('[data-base]', body).forEach((b) => b.onclick = () => { wiz.base = b.dataset.base; renderWizard(); });
-    } else if (wiz.step === 2) {
-      body.innerHTML = '<h2 class="wiz-title">안에 뭘 넣어볼까?</h2><p class="wiz-sub">하나만 골라도 충분해. 오늘의 기분에 가까운 걸로.</p><div class="pick-grid">' +
-        T.ingredients.map((b) => '<button class="pick-card' + (wiz.ing === b.id ? ' is-on' : '') + '" data-ing="' + b.id + '"><b>' + b.name + '</b><small>' + b.note + '</small></button>').join('') +
-        '</div>' + wizActions(true, '다음', 'wizNext', !wiz.ing);
-      $$('[data-ing]', body).forEach((b) => b.onclick = () => { wiz.ing = b.dataset.ing; renderWizard(); });
-    } else if (wiz.step === 3) {
-      const done = wiz.timingText;
-      body.innerHTML = '<h2 class="wiz-title">' + (wiz.type === 'bread' ? '오븐 앞에서' : '추출대 앞에서') + '</h2><p class="wiz-sub">' + T.timingHint + '. 움직이는 선이 가운데 금색 구간에 올 때 멈춰봐.</p>' +
-        '<div class="timing-wrap"><div class="timing-meta"><span>' + T.timingName + ' 시작</span><span>' + T.timingUnit + '</span></div>' +
-        '<div class="timing-track"><div class="timing-zone"></div><div class="timing-marker" id="timingMarker"></div></div>' +
-        '<p class="timing-result ' + (done ? (done.cls) : '') + '" id="timingResult">' + (done ? done.text : '아직 기회는 남아 있어.') + '</p></div>' +
-        (done ? '<div class="wiz-actions"><button class="wiz-back" data-wretry>한 번 더 잡기</button><button class="btn btn-primary" id="wizNext">다음 <svg><use href="#i-arrow"/></svg></button></div>' :
-          '<div class="wiz-actions"><button class="wiz-back" data-wback><svg><use href="#i-arrow"/></svg> 이전</button><button class="btn btn-primary" id="timingStop">여기서 멈추기 <svg><use href="#i-spark"/></svg></button></div>');
-      if (!done) startTimingMeter(); else stopTimingMeter();
-    } else if (wiz.step === 4) {
-      body.innerHTML = '<h2 class="wiz-title">마지막 손길</h2><p class="wiz-sub">위에 올릴 것과 담을 그릇을 골라줘.</p>' +
-        '<div class="pick-grid" style="margin-bottom:18px">' + T.toppings.map((b) => '<button class="pick-card' + (wiz.topping === b.id ? ' is-on' : '') + '" data-top="' + b.id + '"><b>' + b.name + '</b></button>').join('') + '</div>' +
-        '<div class="pick-grid">' + T.plating.map((p, i) => '<button class="pick-card' + (wiz.plating === i ? ' is-on' : '') + '" data-plate="' + i + '"><b>' + p + '</b></button>').join('') + '</div>' +
-        wizActions(true, '다음', 'wizNext', !wiz.topping || wiz.plating === null);
-      $$('[data-top]', body).forEach((b) => b.onclick = () => { wiz.topping = b.dataset.top; renderWizard(); });
-      $$('[data-plate]', body).forEach((b) => b.onclick = () => { wiz.plating = +b.dataset.plate; renderWizard(); });
-    } else if (wiz.step === 5) {
-      body.innerHTML = '<h2 class="wiz-title">이 메뉴의 이름은?</h2><p class="wiz-sub">네가 지어줘. 엉뚱해도, 그냥 예뻐도 돼.</p>' +
-        '<label class="field"><span class="field-label">메뉴 이름</span><input id="workName" type="text" maxlength="24" placeholder="예: 새벽 다섯 시의 식빵" value="' + esc(wiz.name) + '"></label>' +
-        '<div class="chips"><button class="chip" id="nameIdea">이름 추천 받기</button></div>' +
-        '<div class="wiz-actions"><button class="wiz-back" data-wback><svg><use href="#i-arrow"/></svg> 이전</button><button class="btn btn-primary" id="wizFinish"' + (wiz.name.trim() ? '' : ' disabled') + '>완성하기 <svg><use href="#i-spark"/></svg></button></div>';
-      const inp = $('#workName', body);
-      inp.oninput = () => { wiz.name = inp.value; $('#wizFinish').disabled = !wiz.name.trim(); };
-      $('#nameIdea').onclick = () => {
-        const adj = ['새벽 다섯 시의', '햇살 머금은', '조용한 오후의', '네가 온 뒤의', '식지 않는', '천천히 구운'];
-        const T2 = W[wiz.type];
-        const base = T2.bases.find((b) => b.id === wiz.base);
-        const ing = T2.ingredients.find((b) => b.id === wiz.ing);
-        wiz.name = pick(adj, wiz.name.length + Date.now() % 7) + ' ' + (ing ? ing.name : '') + ' ' + (wiz.type === 'bread' ? '빵' : '라떼');
-        inp.value = wiz.name; $('#wizFinish').disabled = false; inp.focus();
-      };
-      $('#wizFinish').onclick = finishWork;
-    }
-    $$('[data-wback]', body).forEach((b) => b.onclick = () => { wiz.step = Math.max(0, wiz.step - 1); renderWizard(); });
-    const nx = $('#wizNext', body);
-    if (nx) nx.onclick = () => { wiz.step = Math.min(5, wiz.step + 1); renderWizard(); };
-    const rt = $('[data-wretry]', body); if (rt) rt.onclick = () => { wiz.timingText = ''; wiz.timing = null; renderWizard(); };
-    if (wiz.step === 1 && !wiz.base) { /* noop */ }
+    if (wiz.step <= 1) return renderDrinkSetup(body);
+    if (wiz.step === 2) return renderDrinkPour(body);
+    if (wiz.step === 3) return renderDrinkShake(body);
+    return renderDecoStep(body);
   }
 
-  /* timing meter */
-  let meterRAF = null, meterStart = 0, meterPos = 0, meterStopped = false;
-  function startTimingMeter() {
-    stopTimingMeter();
-    meterStopped = false;
-    meterStart = performance.now();
-    const marker = $('#timingMarker');
-    const period = 2400;
-    const tick = (t) => {
-      if (meterStopped || !marker) return;
-      const ph = ((t - meterStart) % period) / period;
-      meterPos = ph < .5 ? ph * 2 * 100 : (1 - (ph - .5) * 2) * 100;
-      marker.style.left = 'calc(' + meterPos + '% - 1.5px)';
-      meterRAF = requestAnimationFrame(tick);
-    };
-    meterRAF = requestAnimationFrame(tick);
+  /* ---- step 0: 종류 ---- */
+  function renderTypeStep(body) {
+    body.innerHTML = '<h2 class="wiz-title">오늘은 뭘 만들어볼까?</h2><p class="wiz-sub">고르는 게 아니라, 직접 손으로 만드는 거야. 반죽을 누르고, 붓고, 구워봐.</p>' +
+      '<div class="pick-grid two">' +
+      '<button class="pick-card wide" data-type="bread"><span class="emo">🍞</span><span><b>따뜻한 빵</b><small>재료를 계량하고, 반죽을 치대고, 오븐 앞에서 기다리는 시간</small></span></button>' +
+      '<button class="pick-card wide" data-type="drink"><span class="emo">☕</span><span><b>시그니처 음료</b><small>얼음을 넣고, 붓고, 흔들어서 한 잔 만드는 시간</small></span></button>' +
+      '</div>';
+    $$('[data-type]', body).forEach((b) => b.onclick = () => { wiz.type = b.dataset.type; wiz.step = 1; renderWizard(); });
   }
-  function stopTimingMeter() { if (meterRAF) cancelAnimationFrame(meterRAF); meterRAF = null; }
-  function stopTiming() {
-    if (meterStopped) return;
-    meterStopped = true; stopTimingMeter();
-    const d = Math.abs(meterPos - 50);
-    let cls, text;
-    if (d <= 6) { cls = 'perfect'; text = '완벽한 타이밍이야. 이 순간은 네가 잡은 거야.'; }
-    else if (d <= 15) { cls = 'good'; text = '좋은 타이밍이었어. 조금만 더 기다려도 괜찮아.'; }
-    else { cls = 'ok'; text = '조금 아쉬웠지만 괜찮아. 굽는 동안 마음이 급했던 거겠지.'; }
-    wiz.timingText = { cls, text }; wiz.timing = Math.round(100 - d);
-    const r = $('#timingResult');
-    if (r) { r.className = 'timing-result ' + cls; r.textContent = text; }
-    const stop = $('#timingStop');
-    if (stop) {
-      const wrap = stop.parentElement;
-      wrap.innerHTML = '<button class="wiz-back" data-wretry>한 번 더 잡기</button><button class="btn btn-primary" id="wizNext">다음 <svg><use href="#i-arrow"/></svg></button>';
-      $('[data-wretry]', wrap).onclick = () => { wiz.timingText = ''; wiz.timing = null; renderWizard(); };
-      $('#wizNext', wrap).onclick = () => { wiz.step = 4; renderWizard(); };
+
+  /* ---- bread 1: 계량 & 붓기 ---- */
+  function renderBreadMeasure(body) {
+    const T = W.bread;
+    const w = breadWeight();
+    body.innerHTML = '<h2 class="wiz-title">재료를 볼에 톡톡</h2><p class="wiz-sub">반죽과 속재료를 먼저 고르고, 아래 재료를 눌러 볼에 담아봐. <b>무게</b>가 차오르면 준비 끝.</p>' +
+      '<div class="pick-row"><span class="pick-row-label">반죽</span><div class="pick-grid three">' +
+      T.bases.map((b) => '<button class="pick-card slim' + (wiz.base === b.id ? ' is-on' : '') + '" data-base="' + b.id + '"><b>' + b.name + '</b><small>' + b.note + '</small></button>').join('') +
+      '</div></div>' +
+      '<div class="pick-row"><span class="pick-row-label">속재료</span><div class="pick-grid three">' +
+      T.ingredients.map((b) => '<button class="pick-card slim' + (wiz.ing === b.id ? ' is-on' : '') + '" data-ing="' + b.id + '"><b>' + b.name + '</b></button>').join('') +
+      '</div></div>' +
+      '<div class="measure-wrap">' +
+      '<div class="measure-stage" id="mixStage">' +
+      '<div class="mix-bowl"><i class="mix-dough" id="mixDough" style="height:' + Math.round(w * 0.5) + '%"></i></div>' +
+      '<div class="mix-scale"><b id="weightText">' + Math.round(w) + '%</b><span>계량</span></div>' +
+      '</div>' +
+      '<div class="pour-row">' + BREAD_POURS.map((p) => {
+        const n = wiz.pours[p.id] || 0;
+        return '<button class="pour-btn' + (n >= p.max ? ' is-full' : '') + '" data-pour="' + p.id + '"' + (n >= p.max ? ' aria-disabled="true"' : '') + '>' +
+          '<span class="pour-emo">' + p.emo + '</span><b>' + p.name + '</b><small>' + (n >= p.max ? '다 넣었어' : '+' + p.step + 'g · ' + (p.max - n) + '번') + '</small></button>';
+      }).join('') + '</div>' +
+      '<div class="weight-bar"><i id="weightFill" style="width:' + Math.min(100, w) + '%"></i></div>' +
+      '<p class="wiz-note" id="measureMsg">' + (w >= 95 ? '계량 완료. 이제 손으로 치댈 차례야.' : '밀가루는 두 번, 나머지는 한 번씩.') + '</p>' +
+      '</div>' +
+      wizActions(true, '반죽 시작', 'wizNext', !(w >= 95 && wiz.base && wiz.ing));
+    $$('[data-base]', body).forEach((b) => b.onclick = () => {
+      wiz.base = b.dataset.base;
+      $$('[data-base]', body).forEach((x) => x.classList.toggle('is-on', x === b));
+      updateMeasure();
+    });
+    $$('[data-ing]', body).forEach((b) => b.onclick = () => {
+      wiz.ing = b.dataset.ing;
+      $$('[data-ing]', body).forEach((x) => x.classList.toggle('is-on', x === b));
+      updateMeasure();
+    });
+    $$('[data-pour]', body).forEach((b) => b.onclick = () => pourIngredient(b.dataset.pour));
+    bindBack(body);
+    bindNext(body, () => breadWeight() >= 95 && !!wiz.base && !!wiz.ing);
+  }
+  function breadWeight() {
+    return BREAD_POURS.reduce((s, p) => s + (wiz.pours[p.id] || 0) * p.step, 0);
+  }
+  function pourIngredient(id) {
+    const p = BREAD_POURS.find((x) => x.id === id);
+    if (!p) return;
+    const n = wiz.pours[id] || 0;
+    if (n >= p.max) return;
+    wiz.pours[id] = n + 1;
+    wiz.weight = breadWeight();
+    const stage = $('#mixStage');
+    if (stage) {
+      for (let i = 0; i < 7; i++) {
+        const g = document.createElement('i');
+        g.className = 'grain';
+        g.style.left = (36 + Math.random() * 28) + '%';
+        g.style.background = p.color;
+        g.style.animationDelay = (i * 26) + 'ms';
+        g.style.setProperty('--dx', (Math.random() * 18 - 9) + 'px');
+        stage.appendChild(g);
+        setTimeout(() => g.remove(), 1000 + i * 26);
+      }
+      stage.classList.remove('is-pour');
+      void stage.offsetWidth;
+      stage.classList.add('is-pour');
     }
+    const btn = $('[data-pour="' + id + '"]');
+    if (btn && wiz.pours[id] >= p.max) {
+      btn.classList.add('is-full');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.querySelector('small').textContent = '다 넣었어';
+    } else if (btn) {
+      btn.querySelector('small').textContent = '+' + p.step + 'g · ' + (p.max - wiz.pours[id]) + '번';
+    }
+    updateMeasure();
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* noop */ } }
+  }
+  function updateMeasure() {
+    const w = breadWeight();
+    const fill = $('#weightFill'), txt = $('#weightText'), msg = $('#measureMsg'), dough = $('#mixDough');
+    if (fill) fill.style.width = Math.min(100, w) + '%';
+    if (txt) txt.textContent = Math.round(w) + '%';
+    if (dough) dough.style.height = Math.round(w * 0.5) + '%';
+    if (msg) msg.textContent = w >= 95 ? '계량 완료. 이제 손으로 치댈 차례야.' : (w === 0 ? '밀가루는 두 번, 나머지는 한 번씩.' : '좋아, 조금 더. 볼 안에서 섞이고 있어.');
+    const nx = $('#wizNext');
+    if (nx) nx.disabled = !(w >= 95 && wiz.base && wiz.ing);
+  }
+
+  /* ---- bread 2: 반죽 치대기 (canvas) ---- */
+  function renderBreadKnead(body) {
+    body.innerHTML = '<h2 class="wiz-title">손으로 반죽을 치대봐</h2><p class="wiz-sub">반죽 위를 <b>꾹 누르고 원을 그리거나 문질러봐</b>. 손이 닿는 곳이 실제로 눌리고 늘어나.</p>' +
+      '<div class="knead-wrap"><canvas id="kneadCanvas" class="knead-canvas" aria-label="반죽 치대기"></canvas>' +
+      '<div class="meter-row"><span class="meter-label">반죽 완성도</span><div class="meter-bar"><i id="kneadFill"></i></div><b id="kneadText">' + Math.round(wiz.knead) + '%</b></div>' +
+      '<p class="wiz-note" id="kneadMsg">' + kneadMsg(wiz.knead) + '</p></div>' +
+      wizActions(true, '오븐에 넣기', 'wizNext', wiz.knead < 100);
+    bindBack(body);
+    bindNext(body, () => wiz.knead >= 100);
+    initKnead();
+  }
+  function kneadMsg(v) {
+    if (v >= 100) return '말랑하고 매끈해졌어. 이 반죽, 네 손맛이야.';
+    if (v > 70) return '거의 다 됐어. 결이 잡히고 있어.';
+    if (v > 35) return '점점 부드러워지고 있어. 계속.';
+    if (v > 0) return '아직 딱딱해. 더 눌러봐.';
+    return '손가락으로 꾹 눌러보고, 원을 그려봐.';
+  }
+  let kneadEng = null;
+  function initKnead() {
+    const cv = $('#kneadCanvas');
+    if (!cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = cv.getBoundingClientRect();
+    const Wd = Math.max(260, rect.width), Ht = 300;
+    cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
+    cv.style.height = Ht + 'px';
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const cx = Wd / 2, cy = Ht / 2 + 10, baseR = Math.min(Wd * 0.31, 116);
+    const N = 72;
+    const verts = Array.from({ length: N }, (_, i) => {
+      const a = i / N * Math.PI * 2;
+      return { a: a, r: baseR * (1 + 0.018 * Math.sin(a * 3)), dr: 0, dy: 0 };
+    });
+    const flour = Array.from({ length: 64 }, () => ({ x: Math.random() * Wd, y: 30 + Math.random() * (Ht - 60), r: 0.8 + Math.random() * 1.8, o: 0.12 + Math.random() * 0.35 }));
+    const folds = [];
+    const totalNeeded = 1800;
+    let total = Math.min(1, wiz.knead / 100) * totalNeeded;
+    let pressing = false, last = null, localT = 0;
+    const eng = { raf: null, stop: false };
+    kneadEng = eng;
+
+    const draw = () => {
+      const p = wiz.knead / 100;
+      ctx.clearRect(0, 0, Wd, Ht);
+      const bg = ctx.createLinearGradient(0, 0, 0, Ht);
+      bg.addColorStop(0, '#241C15'); bg.addColorStop(1, '#1A1410');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, Wd, Ht);
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = 'rgba(243,233,218,.06)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(cx, cy + 34, baseR + 22 + i * 12, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+      flour.forEach((f) => { ctx.globalAlpha = f.o * (1 - p * 0.9); ctx.fillStyle = '#F4EADA'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      // wooden board
+      const board = ctx.createLinearGradient(0, cy + baseR * 0.35, 0, cy + baseR * 0.95);
+      board.addColorStop(0, '#4A3626'); board.addColorStop(1, '#2E2118');
+      ctx.beginPath(); ctx.ellipse(cx, cy + baseR * 0.6, baseR * 1.42, baseR * 0.3, 0, 0, Math.PI * 2);
+      ctx.fillStyle = board; ctx.fill();
+      ctx.strokeStyle = 'rgba(243,233,218,.07)'; ctx.lineWidth = 1; ctx.stroke();
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.beginPath(); ctx.ellipse(cx, cy + baseR * 0.66, baseR * 0.98, baseR * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+      // dough body
+      const pts = verts.map((v) => {
+        const r = v.r + v.dr;
+        return { x: cx + Math.cos(v.a) * r, y: cy + Math.sin(v.a) * r * 0.78 + v.dy };
+      });
+      const grad = ctx.createRadialGradient(cx - baseR * 0.3, cy - baseR * 0.35, baseR * 0.2, cx, cy, baseR * 1.25);
+      grad.addColorStop(0, p > 0.7 ? '#F6E7C6' : '#EFDCB6');
+      grad.addColorStop(1, p > 0.7 ? '#D9B98A' : '#CBAE83');
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 0; i < N; i++) {
+        const p0 = pts[(i - 1 + N) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N];
+        ctx.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.strokeStyle = 'rgba(120,86,52,.35)'; ctx.lineWidth = 2; ctx.stroke();
+      // smooth highlight
+      ctx.beginPath(); ctx.ellipse(cx - baseR * 0.22, cy - baseR * 0.3, baseR * 0.45, baseR * 0.24, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,248,232,' + (0.10 + p * 0.22) + ')'; ctx.fill();
+      // folds deepen as knead progresses
+      const fl = Math.floor(p * 5);
+      ctx.strokeStyle = 'rgba(140,104,64,.28)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      for (let i = 0; i < fl; i++) {
+        const a = i * 1.7 + 0.4;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * baseR * 0.38, cy + Math.sin(a) * baseR * 0.3, baseR * 0.34, a, a + 1.1);
+        ctx.stroke();
+      }
+      if (pressing && last) {
+        ctx.beginPath(); ctx.arc(last.x, last.y, 26, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,244,220,.12)'; ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(243,233,218,.45)';
+      ctx.font = '11px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p >= 1 ? '매끈한 반죽 완성' : '문지르고, 누르고, 늘려봐', cx, Ht - 16);
+    };
+    const frame = () => {
+      if (!kneadEng || kneadEng.stop) return;
+      localT += 1;
+      verts.forEach((v) => { v.dr *= 0.9; v.dy *= 0.9; });
+      draw();
+      kneadEng.raf = requestAnimationFrame(frame);
+    };
+    const local = (e) => {
+      const r = cv.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const press = (e) => {
+      pressing = true;
+      last = local(e);
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    };
+    const move = (e) => {
+      if (!pressing) return;
+      const pt = local(e);
+      if (last) {
+        const dx = pt.x - last.x, dy = pt.y - last.y;
+        const d = Math.hypot(dx, dy);
+        const inDough = Math.hypot(pt.x - cx, pt.y - cy) < baseR * 1.25;
+        if (d > 0.5 && inDough) {
+          total = Math.min(totalNeeded, total + d);
+          wiz.knead = Math.min(100, Math.round(total / totalNeeded * 100));
+          const ux = dx / (d || 1), uy = dy / (d || 1);
+          verts.forEach((v) => {
+            const px = cx + Math.cos(v.a) * (v.r + v.dr), py = cy + Math.sin(v.a) * v.r * 0.78;
+            const dist = Math.hypot(px - pt.x, py - pt.y);
+            if (dist < baseR * 0.95) {
+              const k = (1 - dist / (baseR * 0.95));
+              const outward = Math.cos(v.a) * ux + Math.sin(v.a) * uy;
+              v.dr = Math.max(-14, Math.min(20, v.dr + d * 0.05 * k * (0.6 + outward * 0.8)));
+              v.dy = Math.max(-12, Math.min(12, v.dy + dy * 0.02 * k));
+            }
+          });
+          if (wiz.knead % 7 === 0) updateKneadUI();
+          else updateKneadBar();
+          if (wiz.knead >= 100) { updateKneadUI(); if (navigator.vibrate) { try { navigator.vibrate([12, 30, 12]); } catch (err) { /* noop */ } } }
+        }
+        last = pt;
+      } else last = pt;
+    };
+    const release = () => { pressing = false; last = null; };
+    cv.addEventListener('pointerdown', press);
+    cv.addEventListener('pointermove', move);
+    cv.addEventListener('pointerup', release);
+    cv.addEventListener('pointercancel', release);
+    cv.addEventListener('pointerleave', release);
+    cv.addEventListener('touchmove', (e) => { if (pressing) e.preventDefault(); }, { passive: false });
+    eng.stop = false;
+    kneadEng = eng;
+    draw();
+    kneadEng.raf = requestAnimationFrame(frame);
+    updateKneadUI();
+  }
+  function updateKneadBar() {
+    const f = $('#kneadFill'), t = $('#kneadText');
+    if (f) f.style.width = wiz.knead + '%';
+    if (t) t.textContent = Math.round(wiz.knead) + '%';
+  }
+  function updateKneadUI() {
+    updateKneadBar();
+    const m = $('#kneadMsg'); if (m) m.textContent = kneadMsg(wiz.knead);
+    const nx = $('#wizNext'); if (nx) nx.disabled = wiz.knead < 100;
+  }
+
+  /* ---- bread 3: 성형 & 오븐 ---- */
+  const SHAPES = [
+    { id: 'round', name: '둥근 식빵', note: '동글동글' },
+    { id: 'loaf', name: '길쭉한 덩어리', note: '한 손에 잡히는' },
+    { id: 'braid', name: '꽈배기 모양', note: '꼬아서' }
+  ];
+  function renderBreadOven(body) {
+    body.innerHTML = '<h2 class="wiz-title">오븐 앞에서</h2><p class="wiz-sub">모양을 고르고, <b>예열 버튼을 꾹 누르고 있어봐</b>. 온도 바늘이 금색 구간에 왔을 때 손을 떼면 돼.</p>' +
+      '<div class="pick-grid three shape-row">' + SHAPES.map((s) => '<button class="pick-card slim' + (wiz.shape === s.id ? ' is-on' : '') + '" data-shape="' + s.id + '"><b>' + s.name + '</b><small>' + s.note + '</small></button>').join('') + '</div>' +
+      '<div class="oven-stage"><div class="oven-window"><div class="bake-loaf ' + (wiz.shape || 'round') + (wiz.baked ? ' baking' : '') + '" id="bakeLoaf"><i></i><i></i><i></i></div>' +
+      '<div class="oven-steam" id="ovenSteam"><i></i><i></i><i></i></div></div>' +
+      '<div class="oven-gauge"><div class="oven-track"><div class="oven-zone"></div><div class="oven-marker" id="ovenMarker"></div></div>' +
+      '<div class="oven-labels"><span>차가움</span><span>황금빛</span><span>탄다</span></div></div>' +
+      '<button class="oven-heat" id="ovenHeat"><span>🔥</span> 꾹 눌러 예열</button>' +
+      '<p class="wiz-note" id="ovenMsg">' + (wiz.bakeTxt || '바늘이 금색 구간(가운데)에 오면 손을 떼.') + '</p></div>' +
+      wizActions(true, '데코하러 가기', 'wizNext', !wiz.baked);
+    const heat = $('#ovenHeat');
+    let raf = null, dir = 1, held = false;
+    const setMark = () => {
+      const m = $('#ovenMarker'); if (m) m.style.left = wiz.oven + '%';
+      const loaf = $('#bakeLoaf'); if (loaf) loaf.style.filter = 'brightness(' + (0.9 + wiz.oven / 220) + ')';
+    };
+    const tick = () => {
+      if (!held) return;
+      wiz.oven = Math.max(0, Math.min(100, wiz.oven + 0.95));
+      setMark();
+      if (wiz.oven >= 100) { held = false; finishOven(); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    const start = (e) => {
+      e.preventDefault();
+      if (wiz.baked) return;
+      held = true; wiz.bakeTxt = '지금 온도… 손을 떼면 그 자리에서 멈춰.';
+      const msg = $('#ovenMsg'); if (msg) msg.textContent = wiz.bakeTxt;
+      heat.classList.add('is-on');
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    };
+    const finishOven = () => {
+      held = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      heat.classList.remove('is-on');
+      attemptOven();
+    };
+    const up = () => { if (held) finishOven(); };
+    if (heat) {
+      heat.addEventListener('pointerdown', start);
+      heat.addEventListener('pointerup', up);
+      heat.addEventListener('pointercancel', up);
+      heat.addEventListener('pointerleave', (e) => { if (held && e.buttons === 0) finishOven(); });
+    }
+    if (window.__ovenUp) document.removeEventListener('pointerup', window.__ovenUp);
+    window.__ovenUp = up;
+    document.addEventListener('pointerup', up);
+    $$('[data-shape]', body).forEach((b) => b.onclick = () => {
+      wiz.shape = b.dataset.shape;
+      $$('[data-shape]', body).forEach((x) => x.classList.toggle('is-on', x === b));
+      const loaf = $('#bakeLoaf'); if (loaf) loaf.className = 'bake-loaf ' + wiz.shape + (wiz.baked ? ' baking' : '');
+    });
+    setMark();
+    bindBack(body);
+    bindNext(body, () => wiz.baked);
+  }
+  function attemptOven() {
+    const v = wiz.oven;
+    const msg = $('#ovenMsg');
+    if (v >= 42 && v <= 60) {
+      wiz.baked = true;
+      wiz.bakeTxt = '황금빛이야. 지금이 딱 좋아.';
+      if (msg) { msg.textContent = wiz.bakeTxt; msg.classList.add('good'); }
+      const loaf = $('#bakeLoaf'); if (loaf) loaf.classList.add('baking');
+      const steam = $('#ovenSteam'); if (steam) steam.classList.add('is-on');
+      const nx = $('#wizNext'); if (nx) { nx.disabled = false; }
+      if (navigator.vibrate) { try { navigator.vibrate([10, 40, 10]); } catch (e) { /* noop */ } }
+      const stage = $('.oven-window');
+      if (stage) { stage.classList.remove('done'); void stage.offsetWidth; stage.classList.add('done'); }
+    } else if (v < 42) {
+      wiz.bakeTxt = '아직 덜 데워졌어. 조금 더 눌렀다 떼보자.';
+      if (msg) { msg.textContent = wiz.bakeTxt; msg.classList.remove('good'); }
+      wiz.oven = Math.max(0, v - 26);
+      setTimeout(() => { const m = $('#ovenMarker'); if (m) m.style.left = wiz.oven + '%'; }, 260);
+    } else {
+      wiz.bakeTxt = '조금 탈 뻔했어. 온도를 확 내리고 다시 해보자.';
+      if (msg) { msg.textContent = wiz.bakeTxt; msg.classList.remove('good'); }
+      wiz.oven = 12;
+      setTimeout(() => { const m = $('#ovenMarker'); if (m) m.style.left = '12%'; }, 260);
+    }
+  }
+
+  /* ---- drink 1: 컵 세팅 & 얼음 ---- */
+  function renderDrinkSetup(body) {
+    const T = W.drink;
+    body.innerHTML = '<h2 class="wiz-title">빈 컵부터 세팅해볼까</h2><p class="wiz-sub">베이스와 향을 고르고, <b>얼음을 톡톡</b> 컵에 떨어뜨려봐. 얼음이 부딪히면 잔이 살짝 출렁여.</p>' +
+      '<div class="pick-row"><span class="pick-row-label">베이스</span><div class="pick-grid three">' +
+      T.bases.map((b) => '<button class="pick-card slim' + (wiz.base === b.id ? ' is-on' : '') + '" data-base="' + b.id + '"><b>' + b.name + '</b><small>' + b.note + '</small></button>').join('') + '</div></div>' +
+      '<div class="pick-row"><span class="pick-row-label">향</span><div class="pick-grid three">' +
+      T.ingredients.map((b) => '<button class="pick-card slim' + (wiz.ing === b.id ? ' is-on' : '') + '" data-ing="' + b.id + '"><b>' + b.name + '</b></button>').join('') + '</div></div>' +
+      '<div class="cup-wrap">' +
+      '<div class="cup-stage"><div class="cup" id="cupStage"><div class="cup-ice" id="cupIce"></div><i class="cup-slosh"></i><span class="cup-shine"></span></div>' +
+      '<div class="cup-hint" id="iceNote">얼음 0 / 4</div></div>' +
+      '<div class="cup-side"><button class="pour-btn ice" id="addIce"><span class="pour-emo">🧊</span><b>얼음 넣기</b><small id="iceLeft">톡톡 4번</small></button>' +
+      '<p class="wiz-note" id="setupMsg">' + (wiz.ice >= 4 ? '컵 준비 완료. 이제 붓기 시작.' : (wiz.base && wiz.ing ? '얼음을 톡톡 넣어봐.' : '베이스와 향을 먼저 골라줘.')) + '</p></div>' +
+      '</div>' +
+      wizActions(true, '붓기 시작', 'wizNext', !(wiz.ice >= 4 && wiz.base && wiz.ing));
+    $$('[data-base]', body).forEach((b) => b.onclick = () => {
+      wiz.base = b.dataset.base;
+      $$('[data-base]', body).forEach((x) => x.classList.toggle('is-on', x === b));
+      updateSetupUI();
+    });
+    $$('[data-ing]', body).forEach((b) => b.onclick = () => {
+      wiz.ing = b.dataset.ing;
+      $$('[data-ing]', body).forEach((x) => x.classList.toggle('is-on', x === b));
+      updateSetupUI();
+    });
+    const iceBtn = $('#addIce');
+    if (iceBtn) iceBtn.onclick = () => {
+      if (wiz.ice >= 4) return;
+      wiz.ice++;
+      const cup = $('#cupStage');
+      const holder = $('#cupIce');
+      if (holder) {
+        const cube = document.createElement('i');
+        cube.className = 'ice-cube';
+        cube.style.left = (14 + Math.random() * 46) + '%';
+        cube.style.transform = 'rotate(' + (Math.random() * 70 - 35) + 'deg)';
+        holder.appendChild(cube);
+      }
+      if (cup) { cup.classList.remove('slosh'); void cup.offsetWidth; cup.classList.add('slosh'); }
+      if (navigator.vibrate) { try { navigator.vibrate(9); } catch (e) { /* noop */ } }
+      updateSetupUI();
+    };
+    renderIceCubes();
+    updateSetupUI();
+    bindBack(body);
+    bindNext(body, () => wiz.ice >= 4 && !!wiz.base && !!wiz.ing);
+  }
+  function renderIceCubes() {
+    const holder = $('#cupIce');
+    if (!holder) return;
+    holder.innerHTML = '';
+    for (let i = 0; i < wiz.ice; i++) {
+      const cube = document.createElement('i');
+      cube.className = 'ice-cube';
+      cube.style.left = (14 + (i * 17) % 46) + '%';
+      cube.style.transform = 'rotate(' + ((i * 23) % 60 - 30) + 'deg)';
+      holder.appendChild(cube);
+    }
+  }
+  function updateSetupUI() {
+    const n = $('#iceNote'); if (n) n.textContent = '얼음 ' + wiz.ice + ' / 4';
+    const l = $('#iceLeft'); if (l) l.textContent = wiz.ice >= 4 ? '다 넣었어' : '톡톡 ' + (4 - wiz.ice) + '번';
+    const b = $('#addIce'); if (b) b.classList.toggle('is-full', wiz.ice >= 4);
+    const m = $('#setupMsg');
+    if (m) m.textContent = wiz.ice >= 4 ? '컵 준비 완료. 이제 붓기 시작.' : (wiz.base && wiz.ing ? '얼음을 톡톡 넣어봐.' : '베이스와 향을 먼저 골라줘.');
+    const nx = $('#wizNext'); if (nx) nx.disabled = !(wiz.ice >= 4 && wiz.base && wiz.ing);
+  }
+
+  /* ---- drink 2: 꾹 눌러 붓기 ---- */
+  function renderDrinkPour(body) {
+    const base = W.drink.bases.find((b) => b.id === wiz.base) || W.drink.bases[0];
+    body.innerHTML = '<h2 class="wiz-title">꾹 눌러서 붓기</h2><p class="wiz-sub">' + base.name + '을 <b>꾹 누르고 있는 동안</b> 물줄기가 떨어져. 액체가 <b>금색 라인</b>에 왔을 때 손을 떼면 딱 좋아.</p>' +
+      '<div class="brew-stage">' +
+      '<div class="cup brew" id="pourCup">' +
+      '<div class="cup-liquid" id="cupLiquid" style="background:linear-gradient(180deg,' + base.color + ',' + shade(base.color, 34) + ')"><i class="liq-grad"></i></div>' +
+      '<div class="cup-ice" id="pourIceHolder"></div>' +
+      '<div class="target-line" id="pourLine"><b>여기</b></div>' +
+      '<i class="brew-stream" id="pourStream"></i>' +
+      '<span class="cup-shine"></span>' +
+      '</div>' +
+      '<div class="brew-read"><b id="pourPct">0%</b><span id="pourState">아직 비었어</span>' +
+      '<div class="meter-bar"><i id="pourFill"></i></div></div>' +
+      '</div>' +
+      '<button class="oven-heat pour-hold" id="pourHold"><span>🫖</span> 꾹 눌러 붓기</button>' +
+      '<p class="wiz-note" id="pourMsg">금색 라인은 82%. 그 근처에서 손을 떼봐.</p>' +
+      wizActions(true, '흔들기', 'wizNext', !wiz.pourOk);
+    const holder = $('#pourIceHolder');
+    for (let i = 0; i < Math.min(4, wiz.ice); i++) {
+      const c = document.createElement('i');
+      c.className = 'ice-cube';
+      c.style.left = (12 + (i * 19) % 54) + '%';
+      holder.appendChild(c);
+    }
+    const btn = $('#pourHold');
+    let raf = null, held = false;
+    const paint = () => {
+      const v = Math.max(0, Math.min(100, wiz.pour));
+      const liq = $('#cupLiquid'), pct = $('#pourPct'), fill = $('#pourFill'), st = $('#pourState');
+      if (liq) liq.style.height = Math.max(0, Math.min(100, v)) + '%';
+      if (pct) pct.textContent = Math.round(v) + '%';
+      if (fill) fill.style.width = v + '%';
+      if (st) st.textContent = v >= 92 ? '넘칠 것 같아' : v >= 78 ? '딱 좋아' : v > 0 ? '차오르는 중' : '아직 비었어';
+    };
+    const release = () => {
+      if (!held) return;
+      held = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      btn.classList.remove('is-on');
+      const st = $('#pourStream'); if (st) st.classList.remove('is-on');
+      evaluatePour();
+    };
+    const start = (e) => {
+      e.preventDefault();
+      if (wiz.pourOk) return;
+      held = true;
+      wiz.overflow = false;
+      btn.classList.add('is-on');
+      const st = $('#pourStream'); if (st) st.classList.add('is-on');
+      const tick = () => {
+        if (!held) return;
+        wiz.pour += 1.15;
+        paint();
+        if (wiz.pour >= 100) { wiz.overflow = true; wiz.pour = 100; paint(); release(); return; }
+        raf = requestAnimationFrame(tick);
+      };
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    };
+    if (btn) {
+      btn.addEventListener('pointerdown', start);
+    }
+    if (window.__pourUp) document.removeEventListener('pointerup', window.__pourUp);
+    window.__pourUp = release;
+    document.addEventListener('pointerup', release);
+    paint();
+    bindBack(body);
+    bindNext(body, () => wiz.pourOk);
+  }
+  function evaluatePour() {
+    const m = $('#pourMsg');
+    const v = wiz.pour;
+    if (v >= 78 && v <= 92) {
+      wiz.pourOk = true;
+      if (m) { m.textContent = '딱 맞았어. 이 선에서 멈추면 맛이 제일 좋아.'; m.classList.add('good'); }
+      const nx = $('#wizNext'); if (nx) nx.disabled = false;
+      if (navigator.vibrate) { try { navigator.vibrate([10, 30, 10]); } catch (e) { /* noop */ } }
+    } else if (v > 92) {
+      wiz.pourOk = false;
+      wiz.pour = 88;
+      if (m) { m.textContent = '조금 넘쳤어. 손을 조금 일찍 떼보자. (라인 근처면 돼)'; m.classList.remove('good'); }
+      const liq = $('#cupLiquid'); if (liq) liq.style.height = wiz.pour + '%';
+      const pct = $('#pourPct'); if (pct) pct.textContent = Math.round(wiz.pour) + '%';
+      const fill = $('#pourFill'); if (fill) fill.style.width = wiz.pour + '%';
+      const nx = $('#wizNext'); if (nx) nx.disabled = true;
+    } else {
+      wiz.pourOk = false;
+      if (m) { m.textContent = '조금만 더. 금색 라인까지 채워보자.'; m.classList.remove('good'); }
+      const nx = $('#wizNext'); if (nx) nx.disabled = true;
+    }
+  }
+
+  /* ---- drink 3: 셰이킹 & 젓기 ---- */
+  function renderDrinkShake(body) {
+    body.innerHTML = '<h2 class="wiz-title">흔들고, 젓고</h2><p class="wiz-sub">컵 위를 <b>좌우로, 위아래로, 때로는 빙글빙글</b> 문질러봐. 얼음이 돌고 색이 곱게 섞여.</p>' +
+      '<div class="shake-wrap"><canvas id="shakeCanvas" class="shake-canvas" aria-label="음료 흔들기"></canvas>' +
+      '<div class="meter-row"><span class="meter-label">섞임</span><div class="meter-bar"><i id="shakeFill"></i></div><b id="shakeText">' + Math.round(wiz.shake) + '%</b></div>' +
+      '<p class="wiz-note" id="shakeMsg">' + shakeMsg(wiz.shake) + '</p></div>' +
+      wizActions(true, '가니쉬 올리기', 'wizNext', wiz.shake < 100);
+    bindBack(body);
+    bindNext(body, () => wiz.shake >= 100);
+    initShake();
+  }
+  function shakeMsg(v) {
+    if (v >= 100) return '잘 섞였어. 색이 곱게 올라왔어.';
+    if (v > 65) return '거의 다 섞였어. 조금만 더 흔들어.';
+    if (v > 25) return '얼음이 도는 게 보여. 계속.';
+    if (v > 0) return '조금 더 크게 흔들어봐.';
+    return '좌우로, 위아래로. 크게 흔들어봐.';
+  }
+  let shakeEng = null;
+  function initShake() {
+    const cv = $('#shakeCanvas');
+    if (!cv) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = cv.getBoundingClientRect();
+    const Wd = Math.max(260, rect.width), Ht = 300;
+    cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
+    cv.style.height = Ht + 'px';
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const cx = Wd / 2, cy = Ht / 2 + 4;
+    const totalNeeded = 1500;
+    const base = W.drink.bases.find((b) => b.id === wiz.base) || W.drink.bases[0];
+    const baseRGB = hexRGB(base.color);
+    const cream = { r: 243, g: 231, b: 212 };
+    let total = Math.min(1, wiz.shake / 100) * totalNeeded;
+    let pressing = false, last = null, tilt = 0, vtilt = 0, t = 0;
+    const eng = { raf: null, stop: false };
+    shakeEng = eng;
+    const mix = (p) => 'rgb(' + [0, 1, 2].map((i) => Math.round(cream[['r', 'g', 'b'][i]] + (baseRGB[['r', 'g', 'b'][i]] - cream[['r', 'g', 'b'][i]]) * Math.min(1, p * 1.4))).join(',') + ')';
+    const draw = () => {
+      const p = wiz.shake / 100;
+      ctx.clearRect(0, 0, Wd, Ht);
+      const bg = ctx.createLinearGradient(0, 0, 0, Ht);
+      bg.addColorStop(0, '#241C15'); bg.addColorStop(1, '#191410');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, Wd, Ht);
+      // subtle counter
+      ctx.strokeStyle = 'rgba(243,233,218,.07)';
+      ctx.beginPath(); ctx.ellipse(cx, cy + 118, 110, 22, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.save();
+      ctx.translate(cx, cy + 6);
+      ctx.rotate(tilt * 0.018);
+      // shaker body
+      ctx.beginPath();
+      ctx.moveTo(-54, -92); ctx.lineTo(54, -92); ctx.lineTo(44, 96); ctx.quadraticCurveTo(42, 110, 26, 110);
+      ctx.lineTo(-26, 110); ctx.quadraticCurveTo(-42, 110, -44, 96); ctx.closePath();
+      const glass = ctx.createLinearGradient(-54, 0, 54, 0);
+      glass.addColorStop(0, 'rgba(255,255,255,.11)'); glass.addColorStop(.5, 'rgba(255,255,255,.03)'); glass.addColorStop(1, 'rgba(255,255,255,.11)');
+      ctx.fillStyle = glass; ctx.fill();
+      ctx.strokeStyle = 'rgba(243,233,218,.3)'; ctx.lineWidth = 2; ctx.stroke();
+      // liquid
+      const slosh = Math.sin(t * 0.42) * (pressing ? 5 : 1.4);
+      const topY = -80 + (1 - Math.min(1, wiz.pour / 100)) * 26;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-46, topY + slosh);
+      ctx.quadraticCurveTo(0, topY - 12 + slosh * 1.5, 46, topY - slosh);
+      ctx.lineTo(38, 96); ctx.quadraticCurveTo(36, 104, 24, 104); ctx.lineTo(-24, 104);
+      ctx.quadraticCurveTo(-36, 104, -38, 96); ctx.closePath();
+      const lg = ctx.createLinearGradient(0, topY, 0, 104);
+      lg.addColorStop(0, mix(Math.min(1, p * 1.5)));
+      lg.addColorStop(1, base.color);
+      ctx.fillStyle = lg; ctx.globalAlpha = 0.94; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.restore();
+      // foam
+      const foamH = 4 + p * 16;
+      ctx.beginPath();
+      ctx.ellipse(0, topY + slosh * 0.6, 44, foamH * 0.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(250,244,232,' + (0.25 + p * 0.55) + ')'; ctx.fill();
+      for (let i = 0; i < 14; i++) {
+        const a = i * 2.3 + t * (0.02 + p * 0.04);
+        const bx = Math.cos(a) * (8 + (i % 4) * 8) + tilt * 0.3;
+        const by = topY + 2 + Math.sin(a * 1.6) * 7 + slosh * 0.7;
+        ctx.beginPath(); ctx.arc(bx, by, 1.4 + (i % 3) * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.2 + p * 0.4) + ')'; ctx.fill();
+      }
+      // ice cubes swirling
+      for (let i = 0; i < Math.min(4, wiz.ice); i++) {
+        const a = t * (0.02 + p * 0.06) + i * 1.7;
+        const ix = Math.cos(a) * 22, iy = topY + 26 + Math.sin(a * 1.3) * 16;
+        ctx.save(); ctx.translate(ix, iy); ctx.rotate(a * 0.6);
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-6, -6, 12, 12);
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.strokeRect(-6, -6, 12, 12);
+        ctx.restore();
+      }
+      if (pressing) {
+        ctx.strokeStyle = 'rgba(243,233,218,.14)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, 76 + i * 14, -0.6 + i * 0.6 + t * 0.02, 0.3 + i * 0.6 + t * 0.02); ctx.stroke(); }
+      }
+      ctx.restore();
+      ctx.fillStyle = 'rgba(243,233,218,.45)';
+      ctx.font = '11px "Noto Sans KR", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(p >= 1 ? '곱게 섞인 한 잔' : '문지르면 얼음이 돌아', cx, Ht - 14);
+    };
+    const frame = () => {
+      if (!shakeEng || shakeEng.stop) return;
+      t += 1; tilt += vtilt; vtilt *= 0.9;
+      draw();
+      shakeEng.raf = requestAnimationFrame(frame);
+    };
+    const local = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    cv.addEventListener('pointerdown', (e) => { pressing = true; last = local(e); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* noop */ } });
+    cv.addEventListener('pointermove', (e) => {
+      if (!pressing) return;
+      const pt = local(e);
+      if (last) {
+        const dx = pt.x - last.x, dy = pt.y - last.y;
+        const d = Math.hypot(dx, dy);
+        total = Math.min(totalNeeded, total + d);
+        wiz.shake = Math.min(100, Math.round(total / totalNeeded * 100));
+        tilt += dx * 0.07; tilt = Math.max(-45, Math.min(45, tilt));
+        vtilt += dx * 0.006;
+        updateShakeUI();
+        if (wiz.shake >= 100 && navigator.vibrate) { try { navigator.vibrate(18); } catch (err) { /* noop */ } }
+        last = pt;
+      } else last = pt;
+    });
+    const up = () => { pressing = false; last = null; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+    cv.addEventListener('touchmove', (e) => { if (pressing) e.preventDefault(); }, { passive: false });
+    eng.stop = false; shakeEng = eng; draw(); shakeEng.raf = requestAnimationFrame(frame);
+    updateShakeUI();
+  }
+  function hexRGB(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+  function updateShakeUI() {
+    const f = $('#shakeFill'), t = $('#shakeText'), m = $('#shakeMsg');
+    if (f) f.style.width = wiz.shake + '%';
+    if (t) t.textContent = Math.round(wiz.shake) + '%';
+    if (m) m.textContent = shakeMsg(wiz.shake);
+    const nx = $('#wizNext'); if (nx) nx.disabled = wiz.shake < 100;
+  }
+
+  /* ---- last: 데코 & 이름 ---- */
+  function renderDecoStep(body) {
+    const T = W[wiz.type];
+    const artState = { type: wiz.type, base: wiz.base, ing: wiz.ing, topping: wiz.topping };
+    body.innerHTML = '<h2 class="wiz-title">마지막 손길</h2><p class="wiz-sub">' + (wiz.type === 'bread' ? '완성된 빵 위를 톡톡 눌러 토핑을 뿌려봐.' : '잔 위쪽을 톡톡 눌러 토핑을 올려봐.') + ' 터치한 자리에 그대로 남아.</p>' +
+      '<div class="pick-row"><span class="pick-row-label">토핑</span><div class="pick-grid three">' +
+      T.toppings.map((b) => '<button class="pick-card slim' + (wiz.topping === b.id ? ' is-on' : '') + '" data-top="' + b.id + '"><b>' + b.name + '</b></button>').join('') + '</div></div>' +
+      '<div class="deco-stage" id="decoPad" role="button" tabindex="0" aria-label="토핑 뿌리기">' +
+      menuArtSVG(artState, true) +
+      '<div class="deco-dots" id="decoDots"></div>' +
+      '<span class="deco-badge" id="decoCount">0</span></div>' +
+      '<p class="wiz-note" id="decoMsg">' + decoMsg() + '</p>' +
+      '<div class="pick-row"><span class="pick-row-label">담을 그릇</span><div class="pick-grid three">' +
+      T.plating.slice(0, 3).map((p, i) => '<button class="pick-card slim' + (wiz.plating === i ? ' is-on' : '') + '" data-plate="' + i + '"><b>' + p + '</b></button>').join('') + '</div></div>' +
+      '<label class="field"><span class="field-label">메뉴 이름</span><input id="workName" type="text" maxlength="24" placeholder="예: 새벽 다섯 시의 식빵" value="' + esc(wiz.name) + '"></label>' +
+      '<div class="chips"><button class="chip" id="nameIdea">이름 추천 받기</button></div>' +
+      '<div class="wiz-actions"><button class="wiz-back" data-wback><svg><use href="#i-arrow"/></svg> 이전</button><button class="btn btn-primary" id="wizFinish"' + (wiz.name.trim() ? '' : ' disabled') + '>완성하기 <svg><use href="#i-spark"/></svg></button></div>';
+    $$('[data-top]', body).forEach((b) => b.onclick = () => {
+      wiz.topping = b.dataset.top;
+      $$('[data-top]', body).forEach((x) => x.classList.toggle('is-on', x === b));
+    });
+    $$('[data-plate]', body).forEach((b) => b.onclick = () => {
+      wiz.plating = +b.dataset.plate;
+      $$('[data-plate]', body).forEach((x) => x.classList.toggle('is-on', x === b));
+    });
+    renderDecoDots();
+    const pad = $('#decoPad');
+    const sprinkle = (e) => {
+      e.preventDefault();
+      if (!wiz.topping) {
+        const m = $('#decoMsg'); if (m) m.textContent = '먼저 위에 올릴 토핑을 하나 골라줘.';
+        return;
+      }
+      const r = pad.getBoundingClientRect();
+      const x = Math.max(4, Math.min(96, (e.clientX - r.left) / r.width * 100));
+      const y = Math.max(4, Math.min(92, (e.clientY - r.top) / r.height * 100));
+      if (wiz.decos.length >= 28) wiz.decos.shift();
+      wiz.decos.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, t: wiz.topping });
+      renderDecoDots();
+      const m = $('#decoMsg'); if (m) m.textContent = decoMsg();
+      if (navigator.vibrate) { try { navigator.vibrate(6); } catch (err) { /* noop */ } }
+    };
+    pad.addEventListener('pointerdown', sprinkle);
+    pad.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const r = pad.getBoundingClientRect(); sprinkle({ clientX: r.left + r.width / 2, clientY: r.top + r.height * 0.4, preventDefault() {} }); } });
+    const inp = $('#workName', body);
+    inp.oninput = () => { wiz.name = inp.value; $('#wizFinish').disabled = !wiz.name.trim(); };
+    $('#nameIdea').onclick = () => {
+      const adj = ['새벽 다섯 시의', '햇살 머금은', '조용한 오후의', '네가 온 뒤의', '식지 않는', '천천히 구운'];
+      const base = T.bases.find((b) => b.id === wiz.base);
+      const ing = T.ingredients.find((b) => b.id === wiz.ing);
+      wiz.name = pick(adj, wiz.name.length + Date.now() % 7) + ' ' + (ing ? ing.name : '') + ' ' + (wiz.type === 'bread' ? '빵' : '라떼');
+      inp.value = wiz.name; $('#wizFinish').disabled = false; inp.focus();
+    };
+    $('#wizFinish').onclick = finishWork;
+    bindBack(body);
+  }
+  function decoMsg() {
+    const n = wiz.decos.length;
+    if (!wiz.topping) return '먼저 위에 올릴 토핑을 하나 골라줘.';
+    if (n === 0) return '이제 화면을 톡톡 눌러봐. 뿌린 만큼 네 메뉴가 돼.';
+    if (n < 5) return n + '번째 손길. 조금 더 뿌려봐.';
+    return n + '개 뿌렸어. 이 정도면 네 취향이 보여.';
+  }
+  function renderDecoDots() {
+    const box = $('#decoDots');
+    if (!box) return;
+    const T = W[wiz.type];
+    box.innerHTML = wiz.decos.map((d, i) => {
+      const top = T.toppings.find((x) => x.id === d.t) || T.toppings[0];
+      return '<i class="deco-dot" style="left:' + d.x + '%;top:' + d.y + '%;background:' + top.color + ';animation-delay:' + (i * 12) + 'ms"></i>';
+    }).join('');
+    const c = $('#decoCount'); if (c) c.textContent = wiz.decos.length;
   }
 
   function wizResultHTML() {
@@ -565,12 +1246,14 @@
     const base = T.bases.find((b) => b.id === wiz.base) || T.bases[0];
     const ing = T.ingredients.find((b) => b.id === wiz.ing) || T.ingredients[0];
     const top = T.toppings.find((b) => b.id === wiz.topping) || T.toppings[0];
+    const decoDots = wiz.decos.map((d) => '<i class="deco-dot" style="left:' + d.x + '%;top:' + d.y + '%;background:' + ((T.toppings.find((x) => x.id === d.t) || T.toppings[0]).color) + '"></i>').join('');
     return '<div class="result-wrap" style="text-align:center">' +
       '<p class="eyebrow">FRESHLY MADE BY YOU</p>' +
-      '<div class="result-art" style="max-width:420px;margin:0 auto 14px;border-radius:18px;overflow:hidden;border:1px solid rgba(233,169,79,.24);background:radial-gradient(circle at 50% 40%,#30251C,#191410)">' + menuArtSVG({ type: wiz.type, base: wiz.base, ing: wiz.ing, topping: wiz.topping }, true) + '</div>' +
+      '<div class="result-art" style="max-width:420px;margin:0 auto 14px;border-radius:18px;overflow:hidden;border:1px solid rgba(233,169,79,.24);background:radial-gradient(circle at 50% 40%,#30251C,#191410);position:relative">' + menuArtSVG({ type: wiz.type, base: wiz.base, ing: wiz.ing, topping: wiz.topping }, true) +
+      '<div class="deco-dots" style="position:absolute;inset:0">' + decoDots + '</div></div>' +
       '<h2 class="wiz-title" style="font-size:27px">' + esc(wiz.name) + '</h2>' +
-      '<p class="wiz-sub">' + base.name + ' · ' + ing.name + ' · ' + top.name + ' · ' + T.plating[wiz.plating] + '</p>' +
-      '<p class="game-msg good" style="font-size:13px">' + (wiz.timing && wiz.timing > 85 ? '타이밍도 완벽했어. 오늘 이 메뉴는 진짜 네 거야.' : '끝까지 만들어냈어. 그게 제일 중요해.') + '</p>' +
+      '<p class="wiz-sub">' + base.name + ' · ' + ing.name + ' · ' + top.name + ' · ' + T.plating[wiz.plating || 0] + '</p>' +
+      '<p class="game-msg good" style="font-size:13px">' + (wiz.type === 'bread' ? '손으로 치대고, 구워낸 빵이야. 그게 제일 중요해.' : '직접 붓고 흔든 한 잔이야. 오늘 이 메뉴는 진짜 네 거야.') + '</p>' +
       '<div class="wiz-actions" style="justify-content:center"><button class="btn btn-ghost" data-again>하나 더 만들기</button><button class="btn btn-primary" data-see>크루 메뉴판 보기 <svg><use href="#i-arrow"/></svg></button></div></div>';
   }
   function bindWizardResult() {
@@ -579,12 +1262,21 @@
   }
   function finishWork() {
     if (!wiz.name.trim()) return;
-    state.works.unshift({ id: uid(), type: wiz.type, base: wiz.base, ing: wiz.ing, topping: wiz.topping, plating: wiz.plating, name: wiz.name.trim(), at: new Date().toISOString(), by: state.profile ? state.profile.nick : '크루' });
+    state.works.unshift({
+      id: uid(), type: wiz.type, base: wiz.base, ing: wiz.ing, topping: wiz.topping, plating: wiz.plating || 0,
+      name: wiz.name.trim(), at: new Date().toISOString(), by: state.profile ? state.profile.nick : '크루',
+      shape: wiz.shape, decos: wiz.decos.slice(0, 28), knead: wiz.knead, shake: wiz.shake
+    });
     save();
     wiz.done = true;
     reward(40, 1, '메뉴 완성 · +40P', 'whisk');
     confetti(34);
     renderMenu(); renderBadges(); renderWizard();
+  }
+  function stopWizLoops() {
+    if (kneadEng) { kneadEng.stop = true; if (kneadEng.raf) cancelAnimationFrame(kneadEng.raf); kneadEng = null; }
+    if (shakeEng) { shakeEng.stop = true; if (shakeEng.raf) cancelAnimationFrame(shakeEng.raf); shakeEng = null; }
+    if (window.__pourUp) { document.removeEventListener('pointerup', window.__pourUp); window.__pourUp = null; }
   }
 
   function menuArtSVG(w, big) {
@@ -951,44 +1643,196 @@
     renderNovels();
   }
 
-  /* ---------- mentor chat ---------- */
+  /* ---------- mentor talk (선택형 다단계 대화) ---------- */
   let chatBusy = false;
-  function categorize(text) {
-    if (/가족|엄마|아빠|부모|집안|형|누나|동생/.test(text)) return 'family';
-    if (/친구|서운|연락|약속/.test(text)) return 'friend';
-    if (/욱|화|짜증|열받|분노|때리고/.test(text)) return 'anger';
-    if (/앞|막막|미래|진로|공부|취업|대학|어른/.test(text)) return 'future';
-    if (/나는|난|못|실패|포기|부족|한심|쓸모/.test(text)) return 'self';
-    return 'default';
+  let talkTimers = [];
+  function ct() { return AZIT.coachTalk; }
+  function nk(s) { return String(s || '').replace(/\{n\}/g, (state.profile && state.profile.nick) || '너'); }
+  function talkState() {
+    if (!state.talk || typeof state.talk !== 'object') state.talk = { topic: null, path: [], deep: false, done: false };
+    if (!Array.isArray(state.talk.path)) state.talk.path = [];
+    return state.talk;
+  }
+  function talkTopic(id) { return (ct().topics || {})[id] || null; }
+  function topicLabel(id) {
+    for (const g of ct().groups) { const it = g.items.find((x) => x.id === id); if (it) return it.label; }
+    return '이야기'; 
+  }
+  function talkWalk(list, path) {
+    let arr = list || [], node = null;
+    for (let i = 0; i < path.length; i++) {
+      node = (arr || []).find((o) => o.id === path[i]);
+      if (!node) return null;
+      arr = node.o;
+    }
+    return { node: node, opts: arr || [] };
+  }
+  function clearTalkTimers() { talkTimers.forEach((t) => clearTimeout(t)); talkTimers = []; }
+  function pushChat(role, text) {
+    state.chat.push({ role: role, text: text, at: new Date().toISOString() });
+    if (state.chat.length > 40) state.chat = state.chat.slice(-40);
+    save();
   }
   function renderChat() {
     const log = $('#chatLog');
-    if (!state.chat.length) state.chat.push({ role: 'coach', text: AZIT.coachOpen, at: new Date().toISOString() });
-    log.innerHTML = state.chat.slice(-40).map((m) => '<div class="msg ' + m.role + '">' + (m.role === 'coach' ? '<span class="who">서준 코치</span>' : '') + '<div class="bubble">' + esc(m.text) + '</div></div>').join('');
+    if (!log) return;
+    if (!state.chat.length) pushChat('coach', ct().greet);
+    log.innerHTML = state.chat.map((m) => '<div class="msg ' + m.role + '">' + (m.role === 'coach' ? '<span class="who">서준 코치</span>' : '') + '<div class="bubble">' + esc(nk(m.text)) + '</div></div>').join('');
     log.scrollTop = log.scrollHeight;
+    renderTalkChoices();
   }
-  function coachReplyFor(text) {
-    const cat = categorize(text);
-    const arr = AZIT.coachReplies[cat] || AZIT.coachReplies.default;
-    return pick(arr, state.chat.length + text.length);
+
+  function talkPickerHTML() {
+    const c = ct();
+    return '<div class="talk-intro"><b>' + esc(c.pickerTitle) + '</b><small>' + esc(c.pickerSub) + '</small></div>' +
+      '<div class="topic-groups">' + c.groups.map((g) =>
+        '<section class="topic-group"><h4>' + esc(g.name) + '</h4><div class="topic-list">' +
+        g.items.map((it) => '<button type="button" class="topic-btn" data-topic="' + it.id + '"><span>' + esc(it.label) + '</span><svg><use href="#i-arrow"/></svg></button>').join('') +
+        '</div></section>').join('') + '</div>';
   }
-  function sendChat(text) {
-    if (chatBusy) return;
-    const t = (text || '').trim();
-    if (!t) return;
-    state.chat.push({ role: 'me', text: t, at: new Date().toISOString() });
-    save(); renderChat(); $('#chatInput').value = '';
+  function talkOptionsHTML(opts, intro) {
+    return '<div class="choice-wrap"><p class="choice-q">' + esc(intro || '이렇게 말해볼래?') + '</p><div class="choice-list">' +
+      opts.map((o, i) => '<button type="button" class="choice-btn" data-choice="' + i + '">' + esc(o.t) + '</button>').join('') +
+      '</div></div>';
+  }
+  function talkClosingHTML() {
+    return '<div class="choice-wrap closing"><p class="choice-q">지금은 어떤 쪽이야?</p><div class="choice-list">' +
+      ct().closing.map((o) => '<button type="button" class="choice-btn' + (o.act === 'end' ? '' : ' is-quiet') + '" data-close="' + o.id + '">' + esc(o.t) + '</button>').join('') +
+      '</div></div>';
+  }
+  function talkDoneHTML() {
+    return '<p class="talk-done">오늘은 여기까지. 말해줘서 고마웠어.<br>언제든 다시 불러 — 같은 얘기여도 괜찮아.</p>' +
+      '<button type="button" class="topic-btn is-wide" id="talkAgain"><span>다른 고민 이야기하기</span><svg><use href="#i-arrow"/></svg></button>';
+  }
+  function bindTalk() {
+    const box = $('#talkChoices');
+    if (!box) return;
+    $$('[data-topic]', box).forEach((b) => b.onclick = () => talkOpenTopic(b.dataset.topic));
+    $$('[data-choice]', box).forEach((b) => b.onclick = () => talkChoose(+b.dataset.choice));
+    $$('[data-close]', box).forEach((b) => b.onclick = () => talkClose(b.dataset.close));
+    const again = $('#talkAgain');
+    if (again) again.onclick = () => talkPicker(true);
+  }
+  function renderTalkChoices() {
+    const box = $('#talkChoices');
+    if (!box) return;
+    const card = box.closest('.chat-card');
+    const t = talkState();
+    const topic = t.topic ? talkTopic(t.topic) : null;
+    if (card) card.classList.toggle('is-picking', !topic);
+    if (chatBusy) { box.innerHTML = ''; return; }
+    if (!topic) { box.innerHTML = talkPickerHTML(); bindTalk(); return; }
+    if (t.done) { box.innerHTML = talkDoneHTML(); bindTalk(); return; }
+    if (t.deep === 'open') {
+      const dp = ct().deeper[topic.cat] || ct().deeper.ahead;
+      box.innerHTML = talkOptionsHTML(dp.o, '조금 더 들어가 볼까?');
+      $$('[data-choice]', box).forEach((b) => b.onclick = () => talkDeep(+b.dataset.choice));
+      return;
+    }
+    if (t.deep === 'done') { box.innerHTML = talkClosingHTML(); bindTalk(); return; }
+    const res = talkWalk(topic.o, t.path);
+    const opts = res ? res.opts : [];
+    if (opts.length) { box.innerHTML = talkOptionsHTML(opts); bindTalk(); }
+    else { box.innerHTML = talkClosingHTML(); bindTalk(); }
+  }
+  function talkReply(lines, done) {
     chatBusy = true;
-    const log = $('#chatLog');
-    const typ = document.createElement('div');
-    typ.className = 'msg coach';
-    typ.innerHTML = '<span class="who">서준 코치</span><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
-    log.appendChild(typ); log.scrollTop = log.scrollHeight;
-    setTimeout(() => {
-      typ.remove();
-      state.chat.push({ role: 'coach', text: coachReplyFor(t), at: new Date().toISOString() });
-      save(); renderChat(); chatBusy = false;
-    }, 700);
+    renderTalkChoices();
+    const seq = (lines || []).slice();
+    let i = 0;
+    const step = () => {
+      if (i >= seq.length) { chatBusy = false; if (done) done(); else renderChat(); return; }
+      const log = $('#chatLog');
+      const typ = document.createElement('div');
+      typ.className = 'msg coach is-typing';
+      typ.innerHTML = '<span class="who">서준 코치</span><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+      log.appendChild(typ); log.scrollTop = log.scrollHeight;
+      talkTimers.push(setTimeout(() => {
+        typ.remove();
+        pushChat('coach', seq[i]);
+        i++;
+        renderChat();
+        talkTimers.push(setTimeout(step, 540));
+      }, 620 + Math.random() * 380));
+    };
+    step();
+  }
+  function talkOpenTopic(id) {
+    if (chatBusy) return;
+    const topic = talkTopic(id);
+    if (!topic) return;
+    const t = talkState();
+    t.topic = id; t.path = []; t.deep = false; t.done = false;
+    pushChat('me', topicLabel(id));
+    talkReply(topic.open, () => renderChat());
+  }
+  function talkChoose(i) {
+    if (chatBusy) return;
+    const t = talkState();
+    const topic = t.topic ? talkTopic(t.topic) : null;
+    if (!topic) return;
+    const res = talkWalk(topic.o, t.path);
+    const opt = res && res.opts && res.opts[i];
+    if (!opt) return;
+    const newPath = t.path.concat(opt.id);
+    pushChat('me', opt.t);
+    talkReply(opt.r, () => { t.path = newPath; t.deep = false; t.done = false; save(); renderChat(); });
+  }
+  function talkDeep(i) {
+    if (chatBusy) return;
+    const t = talkState();
+    const topic = t.topic ? talkTopic(t.topic) : null;
+    if (!topic) return;
+    const dp = ct().deeper[topic.cat] || ct().deeper.ahead;
+    const opt = dp.o[i];
+    if (!opt) return;
+    pushChat('me', opt.t);
+    talkReply(opt.r, () => { t.deep = 'done'; save(); renderChat(); });
+  }
+  function talkPicker(quiet) {
+    if (chatBusy) return;
+    const t = talkState();
+    t.topic = null; t.path = []; t.deep = false; t.done = false;
+    save();
+    renderTalkChoices();
+    if (quiet) { const box = $('#talkChoices'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+  function talkClose(id) {
+    if (chatBusy) return;
+    const t = talkState();
+    const topic = t.topic ? talkTopic(t.topic) : null;
+    const opt = ct().closing.find((o) => o.id === id);
+    if (!opt) return;
+    if (opt.act === 'picker') {
+      pushChat('me', opt.t);
+      t.topic = null; t.path = []; t.deep = false; t.done = false;
+      save(); renderChat();
+      const box = $('#talkChoices'); if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    pushChat('me', opt.t);
+    if (opt.act === 'deep') {
+      t.deep = 'open';
+      const dp = ct().deeper[topic.cat] || ct().deeper.ahead;
+      talkReply(dp.r, () => renderChat());
+      return;
+    }
+    talkReply(opt.r, () => {
+      t.done = true;
+      save(); renderChat();
+      if (opt.act === 'wave' || opt.act === 'flip') {
+        switchMentorTab(opt.act, true);
+        const p = $('#panel-' + opt.act);
+        if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+  function switchMentorTab(name, keepScroll) {
+    $$('#mentorTabs [data-mtab]').forEach((x) => x.classList.toggle('is-on', x.dataset.mtab === name));
+    $$('.mentor-panel').forEach((p) => p.hidden = p.id !== 'panel-' + name);
+    if (name === 'talk') renderChat();
+    if (name === 'flip') renderFlip();
+    if (!keepScroll) { const p = $('#panel-' + name); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 
   /* ---------- flip ---------- */
@@ -1433,9 +2277,9 @@
     $$('[data-nav]').forEach((b) => b.classList.toggle('is-active', b.dataset.nav === name));
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     if (opts && opts.keepScroll !== true) window.scrollTo({ top: 0, behavior: 'auto' });
-    if (name !== 'workshop') stopTimingMeter();
+    if (name !== 'workshop') stopWizLoops();
     if (name !== 'play' && focus.running) focusEnd();
-    if (name === 'workshop') { if (!wiz) { wiz = newWiz(); renderWizard(); } renderMenu(); }
+    if (name === 'workshop') { if (!wiz) wiz = newWiz(); renderWizard(); renderMenu(); }
     if (name === 'play') renderWaitStats();
     if (name === 'gallery') renderGallery();
     if (name === 'story') renderStory();
@@ -1569,24 +2413,14 @@
     });
 
     // workshop
-    $('#wizardBody').addEventListener('click', (e) => {
-      if (e.target.closest('#timingStop')) { stopTiming(); }
-    });
 
     // play
     $('#temptBtn').onclick = waitPress;
     $('#focusStart').onclick = focusStart;
 
     // mentor tabs
-    $$('#mentorTabs [data-mtab]').forEach((b) => b.onclick = () => {
-      $$('#mentorTabs [data-mtab]').forEach((x) => x.classList.toggle('is-on', x === b));
-      $$('.mentor-panel').forEach((p) => p.hidden = p.id !== 'panel-' + b.dataset.mtab);
-      if (b.dataset.mtab === 'talk') renderChat();
-      if (b.dataset.mtab === 'flip') renderFlip();
-    });
-    $('#concernChips').innerHTML = AZIT.concerns.map((c) => '<button class="chip" data-concern="' + esc(c) + '">' + esc(c) + '</button>').join('');
-    $$('#concernChips [data-concern]').forEach((b) => b.onclick = () => sendChat(b.dataset.concern));
-    $('#chatForm').onsubmit = (e) => { e.preventDefault(); sendChat($('#chatInput').value); };
+    $$('#mentorTabs [data-mtab]').forEach((b) => b.onclick = () => switchMentorTab(b.dataset.mtab, true));
+    $('#talkReset').onclick = () => talkPicker(true);
     $('#breathStart').onclick = breathStart;
     $('#breathStop').onclick = breathStop;
     $('#groundSave').onclick = () => {
