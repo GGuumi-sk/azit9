@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AZIT 9 — 비밀 크루 아지트</title>
+<meta name="description" content="오늘도 너의 자리가 비어 있었어. 만들고, 쉬고, 다시 이어가는 비밀 크루 아지트 AZIT 9.">
+<meta name="theme-color" content="#14100D">
+<meta property="og:title" content="AZIT 9 — 비밀 크루 아지트">
+<meta property="og:description" content="여기선 네가 만들고 싶은 대로 해봐. 오늘은 그냥 앉아 있어도 돼.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-whisk" viewBox="0 0 24 24"><path d="M12 3v7.5M9 4.5c0 3 1.2 5.5 3 6M15 4.5c0 3-1.2 5.5-3 6M7 6c0 3.2 2 5.8 5 7M17 6c0 3.2-2 5.8-5 7M12 12v9"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6 15.2 12 10 15.4z"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><rect x="7" y="7" width="10" height="10"/><path d="M3.5 8h3.5M17 8h3.5M3.5 16H7M17 16h3.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.7L4.5 19.5l1.3-4.1A7.5 7.5 0 1 1 20 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.7-3.7 3.5-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></symbol>
+  <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M8.2 14.5c.7-1.3.8-2.4.8-4.2a3 3 0 1 1 6 0c0 1.8.1 2.9.8 4.2"/><path d="M5.5 14.8h13v2.5a1.7 1.7 0 0 1-1.7 1.7H7.2a1.7 1.7 0 0 1-1.7-1.7z"/><path d="M9 19v1.5M15 19v1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-9.6A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 3C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c3.6 0 6-2.4 6-5.6 0-2.5-1.4-4.6-3.4-6.6-.6 1.4-1.5 2.2-2.6 2.6.4-3.4-1.3-5.9-3.5-7.4.2 3.2-3.5 5-3.5 9.4C5 18.6 8.4 21 12 21z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9.5 18V6.5l9-2v11"/><circle cx="7" cy="18" r="2.5"/><circle cx="16" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-letter" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6 8.2-6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.4 4.2 2.3 6.1 6.5 6.5-4.2.4-6.1 2.3-6.5 6.5-.4-4.2-2.3-6.1-6.5-6.5 4.2-.4 6.1-2.3 6.5-6.5z"/><path d="M18.5 16.5c.2 1.7 1 2.5 2.7 2.7-1.7.2-2.5 1-2.7 2.7-.2-1.7-1-2.5-2.7-2.7 1.7-.2 2.5-1 2.7-2.7z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 11.5 20 4l-7 16-2.4-6.6z"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 1 9-4 15-12 15H5z"/><path d="M5 19c2-4 5-6 9-8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c3-1 5.5-.7 8 1.2 2.5-1.9 5-2.2 8-1.2v13c-3-1-5.5-.7-8 1.2-2.5-1.9-5-2.2-8-1.2z"/><path d="M12 6.7v13"/></symbol>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="ambient" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+
+<!-- onboarding -->
+<div class="onb" id="onboarding" hidden>
+  <div class="onb-glow" aria-hidden="true"></div>
+  <div class="onb-inner">
+    <div class="onb-top">
+      <span class="wordmark small">AZIT<span>9</span></span>
+      <span class="onb-step" id="onbStepNo">01 / 04</span>
+    </div>
+
+    <div class="onb-panel" id="onbPanel">
+      <div class="onb-slide is-active" data-step="0">
+        <p class="eyebrow">CREW ONLY · SEOUL</p>
+        <h1 class="onb-title serif">오늘도 너의 자리가<br>비어 있었어.</h1>
+        <p class="onb-sub">여긴 비밀 크루 아지트, <b>AZIT 9</b>.<br>여기선 네가 만들고 싶은 대로 해봐.<br>늦게 와도, 아무것도 안 해도 괜찮아.</p>
+        <button class="btn btn-primary btn-lg" id="onbStart">문 열고 들어가기 <svg><use href="#i-arrow"/></svg></button>
+        <p class="onb-note">처음 한 번만, 크루 카드를 만들면 돼.</p>
+      </div>
+
+      <div class="onb-slide" data-step="1">
+        <p class="eyebrow">STEP 01 · 이름</p>
+        <h2 class="onb-h serif">크루들이 널<br>뭐라고 부를까?</h2>
+        <p class="onb-sub">본명 아니어도 돼. 지금 불리고 싶은 이름이면 충분해.</p>
+        <label class="field">
+          <span class="field-label">내 닉네임</span>
+          <input type="text" id="onbNick" maxlength="12" placeholder="예: 모카, 윤슬, 단추" autocomplete="off">
+        </label>
+        <div class="chips" id="onbNickChips"></div>
+        <div class="onb-actions">
+          <button class="btn btn-ghost" data-onb-back>뒤로</button>
+          <button class="btn btn-primary" id="onbNickNext">다음 <svg><use href="#i-arrow"/></svg></button>
+        </div>
+        <p class="onb-error" id="onbNickErr" hidden>이름을 한 글자만 적어줘.</p>
+      </div>
+
+      <div class="onb-slide" data-step="2">
+        <p class="eyebrow">STEP 02 · 역할</p>
+        <h2 class="onb-h serif">이 방에서의 나는<br>어떤 사람이면 좋을까?</h2>
+        <p class="onb-sub">지금 마음에 드는 걸 고르면 돼. 언제든 바꿀 수 있어.</p>
+        <div class="role-grid" id="onbRoles"></div>
+        <div class="onb-actions">
+          <button class="btn btn-ghost" data-onb-back>뒤로</button>
+          <button class="btn btn-primary" id="onbRoleNext">다음 <svg><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+
+      <div class="onb-slide" data-step="3">
+        <p class="eyebrow">STEP 03 · 관심사</p>
+        <h2 class="onb-h serif">요즘 네가<br>머무는 것들</h2>
+        <p class="onb-sub">여럿 골라도 좋아. 카드에 작게 새겨둘게.</p>
+        <div class="chips tags" id="onbTags"></div>
+        <label class="field sm" style="margin-top:18px"><span class="field-label">소속 크루 코드 <em>선택</em></span><input id="onbCrew" type="text" maxlength="20" placeholder="동아리·모임에서 받은 코드" autocomplete="off"></label>
+        <p class="onb-note" style="margin-top:2px">없으면 비워둬도 돼. 나중에 내 코너에서 바꿀 수 있어.</p>
+        <div class="onb-actions">
+          <button class="btn btn-ghost" data-onb-back>뒤로</button>
+          <button class="btn btn-primary" id="onbFinish">크루 카드 받기 <svg><use href="#i-spark"/></svg></button>
+        </div>
+      </div>
+
+      <div class="onb-slide" data-step="4">
+        <p class="eyebrow">WELCOME TO AZIT 9</p>
+        <h2 class="onb-h serif">이제, 여기가<br>네 자리야.</h2>
+        <div class="issued-card" id="issuedCard"></div>
+        <button class="btn btn-primary btn-lg" id="onbEnter">아지트로 들어가기 <svg><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+    <div class="onb-dots" id="onbDots" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- app -->
+<div class="app" id="app" hidden>
+  <aside class="sidebar">
+    <a class="wordmark" href="#home"><span>AZIT</span><b>9</b></a>
+    <p class="side-tag">비밀 크루 아지트</p>
+    <nav class="side-nav" id="sideNav" aria-label="주요 메뉴">
+      <button data-nav="home"><svg><use href="#i-home"/></svg><span>홈</span></button>
+      <button data-nav="workshop"><svg><use href="#i-whisk"/></svg><span>공방</span></button>
+      <button data-nav="play"><svg><use href="#i-play"/></svg><span>놀이</span></button>
+      <button data-nav="gallery"><svg><use href="#i-frame"/></svg><span>전시</span></button>
+      <button data-nav="story"><svg><use href="#i-book"/></svg><span>스토리</span></button>
+      <button data-nav="mentor"><svg><use href="#i-chat"/></svg><span>코치</span></button>
+      <button data-nav="me"><svg><use href="#i-user"/></svg><span>나</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-rank"><b id="sideRank">뉴비 크루</b><small id="sideRankNext"></small></div>
+      <div class="side-stamp"><svg><use href="#i-stamp"/></svg><div><b id="sideStamps">0</b><span>개의 도장</span></div></div>
+      <div class="side-points"><span>크루 포인트</span><b id="sidePoints">0</b></div>
+      <p class="side-quote">“서두르지 않아도 돼.<br>여긴 네가 돌아오는 곳이야.”</p>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <a class="wordmark small" href="#home"><span>AZIT</span><b>9</b></a>
+    <div class="topbar-right">
+      <div class="pill-points"><svg><use href="#i-stamp"/></svg><b id="topStamps">0</b><span>·</span><b id="topPoints">0</b><small>P</small></div>
+      <button class="avatar" id="avatarBtn" aria-label="내 크루 카드"><span id="avatarInitial">?</span></button>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+    <!-- HOME -->
+    <section class="view" id="view-home">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow" id="todayLine">CREW ONLY · SEOUL</p>
+          <h1 class="hero-title serif">오늘도 <span class="hl">너의 자리</span>가<br>비어 있었어.</h1>
+          <p class="hero-sub" id="heroSub">여기선 네가 만들고 싶은 대로 해봐. 오늘은 그냥 앉아 있어도 돼.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="heroStampBtn"><svg><use href="#i-stamp"/></svg> 오늘의 도장 찍기</button>
+            <button class="btn btn-ghost" data-go="workshop">공방 들르기 <svg><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+        <div class="hero-mark" aria-hidden="true">
+          <div class="disc"><span>9</span><small>AZIT</small></div>
+          <p>OPEN<br>ALL NIGHT</p>
+        </div>
+      </div>
+
+      <article class="today-card" id="todayCard">
+        <div class="tc-seal" aria-hidden="true"><svg><use href="#i-spark"/></svg></div>
+        <div class="tc-body">
+          <p class="eyebrow">TODAY'S AZIT CARD</p>
+          <h2 class="serif">오늘의 크루 한 줄</h2>
+          <p class="tease" id="todayTease">카드를 열면 오늘의 한 줄이 나와. 하루에 한 번이면 충분해.</p>
+          <div class="tc-reveal" id="fortuneReveal" hidden><p id="fortuneText"></p><span id="fortuneMeta">AZIT 9 · 오늘의 카드</span></div>
+        </div>
+        <button class="btn btn-primary" id="fortuneBtn"><svg><use href="#i-spark"/></svg> 오늘의 카드 열기</button>
+      </article>
+
+      <div class="home-grid">
+        <article class="card member-wrap">
+          <div class="member-card" id="memberCard"></div>
+          <div class="rank-line" id="rankLine"></div>
+          <div class="member-meta">
+            <span id="memberSince">SINCE 2026</span>
+            <button class="text-btn" id="editCardBtn">카드 손보기 <svg><use href="#i-arrow"/></svg></button>
+          </div>
+        </article>
+
+        <article class="card attend-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">DAILY CHECK-IN</p>
+              <h2 class="card-title serif">출석 도장판</h2>
+            </div>
+            <div class="seg" id="stampRange">
+              <button class="is-on" data-range="7">7일</button>
+              <button data-range="30">30일</button>
+            </div>
+          </div>
+          <div class="stamp-board" id="stampBoard"></div>
+          <div class="attend-foot">
+            <button class="btn btn-primary" id="stampBtn"><svg><use href="#i-stamp"/></svg> 오늘 도장 찍기</button>
+            <p class="attend-msg" id="attendMsg">하루에 한 번, 네가 여기 있었다는 표시.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="quick-grid">
+        <button class="quick" data-go="workshop"><span class="quick-ico"><svg><use href="#i-whisk"/></svg></span><span><b>성취감 공방</b><small>빵과 시그니처 음료 만들기</small></span><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+        <button class="quick" data-go="play"><span class="quick-ico"><svg><use href="#i-play"/></svg></span><span><b>놀이방</b><small>5초 참기 · 초록불 챌린지</small></span><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+        <button class="quick" data-go="gallery"><span class="quick-ico"><svg><use href="#i-frame"/></svg></span><span><b>비밀 전시관</b><small>작품 8점, 감상평 남기기</small></span><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+        <button class="quick" data-go="mentor"><span class="quick-ico"><svg><use href="#i-chat"/></svg></span><span><b>서준 코치</b><small>결론보다 네 이야기 먼저</small></span><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
+      </div>
+
+      <div class="home-grid two">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">TINY STEPS</p>
+              <h2 class="card-title serif">오늘의 작은 목표</h2>
+            </div>
+            <span class="counter" id="goalCounter">0 / 0</span>
+          </div>
+          <div class="goal-list" id="homeGoalList"></div>
+          <form class="goal-add" id="homeGoalForm">
+            <input type="text" id="homeGoalInput" maxlength="40" placeholder="아주 작은 거 하나면 충분해" autocomplete="off">
+            <button class="icon-btn" type="submit" aria-label="목표 추가"><svg><use href="#i-plus"/></svg></button>
+          </form>
+          <div class="chips" id="homeGoalChips"></div>
+        </article>
+
+        <article class="card crew-note">
+          <p class="eyebrow">A NOTE FROM THE CREW</p>
+          <blockquote class="serif" id="crewQuote">“잘해보려고 애쓴 흔적은 다 보여.<br>오늘은 그걸로 충분해.”</blockquote>
+          <p class="crew-sign">— 서준, 그리고 AZIT 9 크루</p>
+          <div class="crew-today">
+            <span>오늘의 한 줄</span>
+            <p id="crewToday">문을 여는 것만으로 오늘의 한 컷은 이미 찍혔어.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- WORKSHOP -->
+    <section class="view" id="view-workshop" hidden>
+      <header class="page-head">
+        <p class="eyebrow">THE WORKSHOP</p>
+        <h1 class="page-title serif">성취감 공방</h1>
+        <p class="page-sub">손으로 만드는 동안엔 다른 생각이 잠깐 쉬어가. 오늘은 뭘 만들어볼까?</p>
+      </header>
+      <div class="stepper" id="stepper">
+        <span class="is-on">종류</span><span>베이스</span><span>재료</span><span>타이밍</span><span>플레이팅</span><span>이름</span>
+      </div>
+      <article class="card wizard" id="wizard">
+        <div id="wizardBody"></div>
+      </article>
+      <div class="menu-head">
+        <div>
+          <p class="eyebrow">CREW MENU BOARD</p>
+          <h2 class="card-title serif">크루 메뉴판</h2>
+        </div>
+        <span class="counter" id="menuCount">0개</span>
+      </div>
+      <div class="menu-board" id="menuBoard"></div>
+    </section>
+
+    <!-- PLAY -->
+    <section class="view" id="view-play" hidden>
+      <header class="page-head">
+        <p class="eyebrow">THE PLAYROOM</p>
+        <h1 class="page-title serif">놀이방</h1>
+        <p class="page-sub">잘해야 하는 게 아니야. 한 번 해보고, 웃고, 다시 하면 돼.</p>
+      </header>
+
+      <div class="play-grid">
+        <article class="card game-card">
+          <div class="game-head">
+            <div>
+              <p class="eyebrow">GAME 01 · 5 SECONDS</p>
+              <h2 class="card-title serif">5초의 버튼</h2>
+            </div>
+            <span class="tag-soft">기다림의 보상</span>
+          </div>
+          <p class="game-desc">지금 누르면 <b>+10</b>. 5초를 기다리면 <b>+50</b>.<br>네 속도로 골라봐.</p>
+          <div class="wait-stage" id="waitStage">
+            <div class="wait-ring" id="waitRing">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="ring-bg" cx="100" cy="100" r="86"/>
+                <circle class="ring-fg" id="waitRingFg" cx="100" cy="100" r="86"/>
+              </svg>
+              <div class="wait-center">
+                <span class="wait-time" id="waitTime">5.0</span>
+                <small id="waitHint">초</small>
+              </div>
+            </div>
+            <button class="tempt-btn" id="temptBtn">지금 바로 +10</button>
+          </div>
+          <p class="game-msg" id="waitMsg">버튼이 흔들리기 시작하면, 네가 참을지 누를지 골라.</p>
+          <div class="game-stats">
+            <div><span>최고 기록</span><b id="waitBest">아직</b></div>
+            <div><span>참아낸 횟수</span><b id="waitWins">0</b></div>
+            <div><span>도전한 횟수</span><b id="waitPlays">0</b></div>
+          </div>
+        </article>
+
+        <article class="card game-card">
+          <div class="game-head">
+            <div>
+              <p class="eyebrow">GAME 02 · GREEN ONLY</p>
+              <h2 class="card-title serif">초록불만</h2>
+            </div>
+            <span class="tag-soft">집중 시그널</span>
+          </div>
+          <p class="game-desc">초록불만 빠르게 탭. 빨간불은 그냥 흘려보내.<br>총 20개의 시그널이 지나가.</p>
+          <div class="signal-field" id="signalField">
+            <div class="signal-idle" id="signalIdle">
+              <button class="btn btn-primary" id="focusStart">시작하기</button>
+              <p>준비되면 눌러. 언제 멈춰도 괜찮아.</p>
+            </div>
+            <div class="signal" id="signal" hidden></div>
+          </div>
+          <div class="focus-hud" id="focusHud" hidden>
+            <span><b id="focusLeft">20</b> 남음</span>
+            <span>콤보 <b id="focusCombo">0</b></span>
+            <span>점수 <b id="focusScore">0</b></span>
+          </div>
+          <p class="game-msg" id="focusMsg">초록불이면 탭, 빨간불이면 참기.</p>
+          <div class="focus-report" id="focusReport" hidden></div>
+        </article>
+      </div>
+      <p class="play-foot">점수는 기록일 뿐이야. 오늘의 너를 재는 자는 아니니까.</p>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="view" id="view-gallery" hidden>
+      <header class="page-head gallery-head">
+        <div>
+          <p class="eyebrow">THE SECRET GALLERY · 8 WORKS</p>
+          <h1 class="page-title serif">비밀 전시관</h1>
+          <p class="page-sub">이 방의 작품들은 아무것도 설명하지 않아. 네가 느낀 게 답이야.</p>
+        </div>
+        <div class="curator">
+          <span class="curator-dot"></span>
+          <p>큐레이터 <b>윤서</b><br><small>“오늘은 한 점만 봐도 좋아.”</small></p>
+        </div>
+      </header>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-note">
+        <svg><use href="#i-spark"/></svg>
+        <p>감상평은 정답이 아니야. “그냥 따뜻했다”도 훌륭한 감상이야.</p>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section class="view" id="view-story" hidden>
+      <header class="page-head">
+        <p class="eyebrow">THE STORY LOUNGE</p>
+        <h1 class="page-title serif">스토리 라운지</h1>
+        <p class="page-sub">불 끄고 이어폰 꽂고 보기 좋은 네 컷, 그리고 밤에 읽기 좋은 두 편.</p>
+      </header>
+      <div class="story-tabs" id="storyTabs">
+        <button class="is-on" data-stab="webtoon"><svg><use href="#i-frame"/></svg> 4컷 웹툰</button>
+        <button data-stab="novel"><svg><use href="#i-book"/></svg> 웹소설 2편</button>
+      </div>
+
+      <div id="storyWebtoon">
+        <article class="webtoon-card">
+          <div class="webtoon-head"><div><p class="eyebrow">SHORT TOON · 4 CUTS</p><h2 class="serif" id="toonTitle">새벽 1시, 동네 편의점 앞</h2><p class="story-logline" id="toonLine"></p></div><span class="tag-soft" id="toonMeta">4컷 · 3분</span></div>
+          <div class="webtoon-cuts" id="webtoonCuts"></div>
+          <p class="toon-ending" id="toonEnding"></p>
+        </article>
+      </div>
+
+      <div id="storyNovels" hidden>
+        <div class="novel-grid" id="novelGrid"></div>
+        <p class="story-foot-note">읽고 나서 남긴 한 줄은 이 기기에만 저장돼. 정답 아니어도 괜찮아.</p>
+      </div>
+    </section>
+
+    <!-- MENTOR -->
+    <section class="view" id="view-mentor" hidden>
+      <header class="mentor-head">
+        <div class="mentor-photo">
+          <img src="assets/mentor/mentor.webp" alt="서준 코치의 초상" width="880" height="1100">
+          <span class="mentor-online"><i></i> 지금 여기 있음</span>
+        </div>
+        <div class="mentor-intro">
+          <p class="eyebrow">YOUR CREW COACH</p>
+          <h1 class="page-title serif">서준 코치</h1>
+          <p class="mentor-line">결론보다 네 이야기를 먼저 듣는 사람. 조언이 필요할 때도, 그냥 말하고 싶을 때도.</p>
+          <div class="mentor-tags"><span>밤 11시에도 깨어 있음</span><span>잔소리 없음</span><span>비밀 보장</span></div>
+          <div class="mentor-tabs" id="mentorTabs">
+            <button class="is-on" data-mtab="talk"><svg><use href="#i-chat"/></svg> 이야기</button>
+            <button data-mtab="flip"><svg><use href="#i-spark"/></svg> 생각 뒤집기</button>
+            <button data-mtab="wave"><svg><use href="#i-leaf"/></svg> 감정 파도</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="mentor-panel" id="panel-talk">
+        <div class="chat-card card">
+          <div class="chat-head">
+            <div><b>서준 코치</b><span>지금 대화는 이 기기에만 남아</span></div>
+            <span class="live-dot">●</span>
+          </div>
+          <div class="chat-log" id="chatLog"></div>
+          <div class="chips concern-chips" id="concernChips"></div>
+          <form class="chat-form" id="chatForm">
+            <input type="text" id="chatInput" maxlength="300" placeholder="하고 싶은 말을 그대로 적어도 돼" autocomplete="off">
+            <button class="send-btn" type="submit" aria-label="보내기"><svg><use href="#i-send"/></svg></button>
+          </form>
+        </div>
+      </div>
+
+      <div class="mentor-panel" id="panel-flip" hidden>
+        <div class="card flip-card">
+          <div class="flip-steps" id="flipSteps">
+            <span class="is-on">1 · 그 생각</span><span>2 · 한 걸음 옆에서</span><span>3 · 새로 고르기</span>
+          </div>
+          <div id="flipBody"></div>
+        </div>
+        <div class="card flip-saved">
+          <div class="card-head"><h2 class="card-title serif">내가 바꿔본 생각들</h2><span class="counter" id="flipCount">0</span></div>
+          <div id="flipList" class="flip-list"></div>
+        </div>
+      </div>
+
+      <div class="mentor-panel" id="panel-wave" hidden>
+        <div class="wave-grid">
+          <article class="card breath-card">
+            <p class="eyebrow">4 · 7 · 8</p>
+            <h2 class="card-title serif">감정 파도 잠재우기</h2>
+            <p class="game-desc">들이쉬기 4초, 참기 7초, 내쉬기 8초.<br>세 번이면 파도가 조금 낮아져.</p>
+            <div class="breath-stage">
+              <div class="breath-circle" id="breathCircle"><span id="breathCount">4</span></div>
+              <div class="breath-phase" id="breathPhase">준비되면 시작해</div>
+              <div class="breath-rounds" id="breathRounds">3 rounds</div>
+            </div>
+            <div class="breath-actions">
+              <button class="btn btn-primary" id="breathStart">숨 고르기 시작</button>
+              <button class="btn btn-ghost" id="breathStop" hidden>여기서 마무리</button>
+            </div>
+          </article>
+          <article class="card ground-card">
+            <p class="eyebrow">GROUNDING · 3 THINGS</p>
+            <h2 class="card-title serif">지금 여기 있는 것</h2>
+            <p class="game-desc">지금 이 순간, 세 가지만 적어봐.<br>파도는 지금 여기로 돌아오면 조금씩 멀어진다.</p>
+            <label class="field"><span class="field-label">지금 보이는 것</span><input id="groundSee" type="text" maxlength="60" placeholder="예: 창밖의 가로등"></label>
+            <label class="field"><span class="field-label">지금 들리는 것</span><input id="groundHear" type="text" maxlength="60" placeholder="예: 냉장고 돌아가는 소리"></label>
+            <label class="field"><span class="field-label">지금 닿는 것</span><input id="groundTouch" type="text" maxlength="60" placeholder="예: 소매 끝의 감촉"></label>
+            <button class="btn btn-primary" id="groundSave">세 가지 남기기</button>
+            <p class="ground-msg" id="groundMsg"></p>
+          </article>
+        </div>
+      </div>
+
+      <aside class="safety-net" aria-label="언제든 연락할 수 있는 곳">
+        <div class="safety-copy">
+          <p class="eyebrow">A QUIET LINE</p>
+          <p class="safety-line">혼자 버티기 너무 벅찬 날엔,<br>바로 목소리 들을 수 있는 곳도 있어.</p>
+          <small>급하지 않아도 괜찮아. 연락은 네가 원할 때.</small>
+        </div>
+        <div class="safety-links">
+          <a href="tel:1388" class="safety-link"><b>1388</b><span>청소년전화<br>24시간 전화·문자</span><svg><use href="#i-arrow"/></svg></a>
+          <a href="tel:109" class="safety-link"><b>109</b><span>마음건강 상담<br>전화로 이야기하기</span><svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ME -->
+    <section class="view" id="view-me" hidden>
+      <header class="me-head">
+        <div class="me-avatar" id="meAvatar">?</div>
+        <div>
+          <p class="eyebrow">MY CORNER</p>
+          <h1 class="page-title serif" id="meName">나</h1>
+          <p class="page-sub" id="meLine">여긴 네가 쌓아온 것들이 조용히 놓이는 자리야.</p>
+        </div>
+        <div class="me-badges" id="meBadges"></div>
+      </header>
+      <div class="me-tabs" id="meTabs">
+        <button class="is-on" data-metab="identity"><svg><use href="#i-user"/></svg> 역할 · 목표</button>
+        <button data-metab="keepsake"><svg><use href="#i-letter"/></svg> 편지 · 이름표</button>
+        <button data-metab="daily"><svg><use href="#i-music"/></svg> 일기 · 음악</button>
+        <button data-metab="report"><svg><use href="#i-spark"/></svg> 리포트</button>
+      </div>
+
+      <div class="me-panel" id="panel-identity">
+        <article class="card">
+          <div class="card-head">
+            <div><p class="eyebrow">WHO I'M BECOMING</p><h2 class="card-title serif">내가 되고 싶은 크루 역할</h2></div>
+            <span class="tag-soft" id="currentRoleTag">현재 역할</span>
+          </div>
+          <div class="role-grid pick" id="rolePicker"></div>
+          <p class="inline-msg" id="roleMsg"></p>
+        </article>
+        <article class="card crew-id-card">
+          <div class="card-head">
+            <div><p class="eyebrow">CREW ID</p><h2 class="card-title serif">내 크루 코드</h2></div>
+            <span class="tag-soft" id="crewCodeTag">FREE CREW</span>
+          </div>
+          <p class="game-desc">동아리나 모임에서 받은 코드가 있으면 적어둬. 인증 카드에 함께 새겨져.</p>
+          <div class="crew-code-row">
+            <input id="crewCodeInput" type="text" maxlength="20" placeholder="예: AZIT-2026" autocomplete="off">
+            <button class="btn btn-ghost" id="crewCodeSave">저장</button>
+          </div>
+          <div class="cert-block" id="certBlock"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div><p class="eyebrow">TINY GOALS</p><h2 class="card-title serif">작은 목표</h2></div>
+            <span class="counter" id="goalRate">0%</span>
+          </div>
+          <p class="game-desc">크게 잡지 마. 오늘 안에 끝낼 수 있는 것, 딱 하나.</p>
+          <form class="goal-add" id="meGoalForm">
+            <input type="text" id="meGoalInput" maxlength="40" placeholder="예: 단어 10개 보기" autocomplete="off">
+            <button class="icon-btn" type="submit" aria-label="목표 추가"><svg><use href="#i-plus"/></svg></button>
+          </form>
+          <div class="chips" id="meGoalChips"></div>
+          <div class="goal-list" id="meGoalList"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><p class="eyebrow">SHELF OF TITLES</p><h2 class="card-title serif">내가 모은 칭호</h2></div></div>
+          <div class="badge-shelf" id="badgeShelf"></div>
+        </article>
+      </div>
+
+      <div class="me-panel" id="panel-keepsake" hidden>
+        <div class="keep-grid">
+          <article class="card letter-card">
+            <div class="card-head">
+              <div><p class="eyebrow">TIME CAPSULE</p><h2 class="card-title serif">과거의 나에게 쓰는 편지</h2></div>
+              <svg class="head-ico"><use href="#i-letter"/></svg>
+            </div>
+            <p class="game-desc">그때의 나에게, 지금의 내가 건네는 한 통.<br>잘 쓴 편지 아니어도 돼.</p>
+            <div class="chips" id="letterToChips"></div>
+            <label class="field"><span class="field-label">편지</span><textarea id="letterText" rows="6" maxlength="1200" placeholder="그때의 나에게…"></textarea></label>
+            <button class="btn btn-primary" id="letterSave"><svg><use href="#i-send"/></svg> 우체통에 넣기</button>
+            <p class="inline-msg" id="letterMsg"></p>
+            <div class="letter-list" id="letterList"></div>
+          </article>
+
+          <article class="card label-card">
+            <div class="card-head">
+              <div><p class="eyebrow">LABEL OFF</p><h2 class="card-title serif">꼬리표 떼기</h2></div>
+              <svg class="head-ico"><use href="#i-spark"/></svg>
+            </div>
+            <p class="game-desc">남들이 붙여둔 이름은 네 이름이 아니야.<br>골라서 떼어내고, 네가 고른 이름표를 달아.</p>
+            <div class="chips" id="labelChips"></div>
+            <label class="field sm"><span class="field-label">직접 적기</span><input id="labelInput" type="text" maxlength="20" placeholder="마음에 걸리는 말"></label>
+            <div class="label-stage">
+              <div class="sticker" id="labelSticker" hidden><span id="labelStickerText"></span></div>
+              <p class="label-hint" id="labelHint">떼어내고 싶은 꼬리표를 하나 골라줘.</p>
+            </div>
+            <button class="btn btn-primary" id="labelTear" disabled><svg><use href="#i-spark"/></svg> 찢어서 보내기</button>
+            <div class="label-next" id="labelNext" hidden>
+              <p class="label-q">이제, 네가 고른 이름표</p>
+              <div class="chips" id="trueTagChips"></div>
+              <label class="field sm"><span class="field-label">직접 적기</span><input id="trueTagInput" type="text" maxlength="20" placeholder="내가 붙이고 싶은 이름"></label>
+              <button class="btn btn-primary" id="labelApply">이 이름표 달기</button>
+            </div>
+            <p class="inline-msg" id="labelMsg"></p>
+            <div class="label-history" id="labelHistory"></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="me-panel" id="panel-daily" hidden>
+        <div class="daily-grid">
+          <article class="card diary-card">
+            <div class="card-head">
+              <div><p class="eyebrow">TODAY, WRITTEN</p><h2 class="card-title serif">오늘의 일기</h2></div>
+              <span class="counter" id="diaryCount">0</span>
+            </div>
+            <p class="game-desc">한 줄이어도 좋아. 오늘 네가 있었던 자리니까.</p>
+            <textarea id="diaryText" rows="4" maxlength="800" placeholder="오늘은…"></textarea>
+            <button class="btn btn-primary" id="diarySave"><svg><use href="#i-send"/></svg> 오늘 남기기</button>
+            <div class="diary-list" id="diaryList"></div>
+          </article>
+
+          <article class="card music-card">
+            <div class="card-head">
+              <div><p class="eyebrow">AZIT PLAYLIST</p><h2 class="card-title serif">요즘 듣는 음악</h2></div>
+              <svg class="head-ico"><use href="#i-music"/></svg>
+            </div>
+            <p class="game-desc">이 방에 틀어둘 노래. 이유까지 적으면 더 좋아.</p>
+            <div class="music-form">
+              <input id="musicTitle" type="text" maxlength="60" placeholder="노래 제목" autocomplete="off">
+              <input id="musicArtist" type="text" maxlength="40" placeholder="아티스트" autocomplete="off">
+              <input id="musicReason" type="text" maxlength="120" placeholder="듣는 이유 / 감상 한 줄" autocomplete="off">
+              <button class="btn btn-primary" id="musicAdd"><svg><use href="#i-plus"/></svg> 플레이리스트에 올리기</button>
+            </div>
+            <div class="playlist" id="playlist"></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="me-panel" id="panel-report" hidden>
+        <div class="report-top">
+          <article class="card mood-card">
+            <p class="eyebrow">HOW WAS TODAY</p>
+            <h2 class="card-title serif">오늘의 기분</h2>
+            <p class="game-desc">지금 마음에 가장 가까운 자리를 골라줘.</p>
+            <div class="mood-picker" id="moodPicker"></div>
+            <p class="mood-msg" id="moodMsg"></p>
+          </article>
+          <article class="card pulse-card">
+            <p class="eyebrow">WAVE LOG</p>
+            <h2 class="card-title serif">파도가 온 순간</h2>
+            <p class="game-desc">충동이 올라온 순간을 적어두면, 파도가 지나간 흔적이 보여.</p>
+            <button class="btn btn-primary" id="impulseBtn"><svg><use href="#i-leaf"/></svg> 지금 파도가 왔어</button>
+            <div class="impulse-list" id="impulseList"></div>
+          </article>
+          <article class="card plus-card">
+            <p class="eyebrow">GOOD MOVES</p>
+            <h2 class="card-title serif">긍정 행동</h2>
+            <div class="plus-big"><b id="plusToday">0</b><span>오늘</span></div>
+            <button class="btn btn-primary plus-btn" id="plusBtn"><svg><use href="#i-plus"/></svg> 하나 해냈어</button>
+            <p class="plus-week"><span>이번 주</span> <b id="plusWeek">0</b>번</p>
+          </article>
+        </div>
+
+        <article class="card chart-card">
+          <div class="card-head">
+            <div><p class="eyebrow">LAST 7 DAYS</p><h2 class="card-title serif">나의 변화 리포트</h2></div>
+            <span class="tag-soft" id="reportRange"></span>
+          </div>
+          <div class="chart-grid">
+            <div class="chart-box">
+              <div class="chart-label"><b>기분의 흐름</b><span>1 ~ 5</span></div>
+              <div id="moodChart" class="chart-svg"></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-label"><b>긍정 행동</b><span>하루 횟수</span></div>
+              <div id="plusChart" class="chart-svg"></div>
+            </div>
+            <div class="chart-box ring-box">
+              <div class="chart-label"><b>목표 달성률</b><span>최근 7일</span></div>
+              <div class="ring-wrap" id="goalRing"></div>
+            </div>
+            <div class="chart-box ring-box">
+              <div class="chart-label"><b>출석</b><span>최근 7일</span></div>
+              <div class="week-dots" id="weekDots"></div>
+              <p class="chart-foot">연속 <b id="streak">0</b>일째</p>
+            </div>
+          </div>
+          <div class="report-summary" id="reportSummary"></div>
+        </article>
+
+        <article class="card report-print-card">
+          <div class="card-head">
+            <div><p class="eyebrow">ONE PAGE, FOR YOU</p><h2 class="card-title serif">성장 리포트</h2></div>
+            <svg class="head-ico"><use href="#i-letter"/></svg>
+          </div>
+          <p class="game-desc">네가 쌓아온 걸 한 장으로 정리해. 보여주고 싶은 사람이 있을 때만, 네가 골라서 뽑으면 돼.</p>
+          <div class="report-meta-row">
+            <label class="field sm"><span class="field-label">기관·동아리명 <em>선택</em></span><input id="reportOrg" type="text" maxlength="40" placeholder="예: ○○고등학교 창작동아리" autocomplete="off"></label>
+            <label class="field sm"><span class="field-label">담당 선생님·멘토께 <em>선택</em></span><input id="reportMemo" type="text" maxlength="120" placeholder="한 줄 메모를 남겨도 좋아" autocomplete="off"></label>
+          </div>
+          <div class="report-print-actions">
+            <button class="btn btn-ghost" id="reportPreview"><svg><use href="#i-frame"/></svg> 미리보기</button>
+            <button class="btn btn-primary" id="reportPrint"><svg><use href="#i-letter"/></svg> 인쇄 · PDF 저장</button>
+          </div>
+          <p class="inline-msg" id="reportMsg">리포트는 저장되지 않아. 네가 누를 때만 이 기기에서 만들어져.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="주요 메뉴">
+    <button data-nav="home"><svg><use href="#i-home"/></svg><span>홈</span></button>
+    <button data-nav="workshop"><svg><use href="#i-whisk"/></svg><span>공방</span></button>
+    <button data-nav="play"><svg><use href="#i-play"/></svg><span>놀이</span></button>
+    <button data-nav="gallery"><svg><use href="#i-frame"/></svg><span>전시</span></button>
+    <button data-nav="story"><svg><use href="#i-book"/></svg><span>스토리</span></button>
+    <button data-nav="mentor"><svg><use href="#i-chat"/></svg><span>코치</span></button>
+    <button data-nav="me"><svg><use href="#i-user"/></svg><span>나</span></button>
+  </nav>
+</div>
+
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head"><h2 class="serif" id="sheetTitle">파도 기록</h2><button class="icon-btn" id="sheetClose" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+<div class="reader-wrap" id="storyReader" hidden>
+  <div class="reader-panel" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-bar">
+      <button class="reader-back" id="readerClose"><svg><use href="#i-arrow"/></svg> 라운지로</button>
+      <span class="reader-title" id="readerTitle">웹소설</span>
+      <span class="reader-pct" id="readerPct">0%</span>
+    </div>
+    <div class="reader-progress"><i id="readerProgress"></i></div>
+    <div class="reader-scroll" id="readerScroll"><div class="reader-inner" id="readerBody"></div></div>
+  </div>
+</div>
+
+<div class="print-wrap" id="printWrap" hidden>
+  <div class="print-bar"><span>성장 리포트 미리보기</span><div><button class="btn btn-ghost" id="printClose">닫기</button><button class="btn btn-primary" id="printNow"><svg><use href="#i-letter"/></svg> 인쇄 · PDF 저장</button></div></div>
+  <div class="print-paper" id="printPaper"></div>
+</div>
+
+<div class="cert-wrap" id="certWrap" hidden>
+  <div class="cert-modal" role="dialog" aria-modal="true" aria-label="크루 활동 인증 카드">
+    <div class="cert-head"><div><p class="eyebrow">CREW ACTIVITY</p><b>크루 활동 인증 카드</b></div><button class="icon-btn" id="certClose" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div>
+    <canvas id="certCanvas" width="1080" height="1080"></canvas>
+    <div class="cert-foot"><p>1080 × 1080 PNG로 저장돼. 현장에서 보여주거나 보관용으로 써.</p><button class="btn btn-primary" id="certDownload"><svg><use href="#i-spark"/></svg> PNG로 저장</button></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# 검증 스크립트는 공개 사이트에 노출하지 않습니다
+verify/
+
+# OS / 편집기 부산물
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
