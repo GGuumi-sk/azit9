@@ -34,6 +34,10 @@
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 11.5 20 4l-7 16-2.4-6.6z"/></symbol>
   <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 1 9-4 15-12 15H5z"/><path d="M5 19c2-4 5-6 9-8"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c3-1 5.5-.7 8 1.2 2.5-1.9 5-2.2 8-1.2v13c-3-1-5.5-.7-8 1.2-2.5-1.9-5-2.2-8-1.2z"/><path d="M12 6.7v13"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.7 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17.1l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3.1 1.9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.2" y="10.4" width="13.6" height="9.4" rx="2"/><path d="M8.4 10.4V8.2a3.6 3.6 0 0 1 7.2 0v2.2"/><path d="M12 14v2.2"/></symbol>
+  <symbol id="i-wardrobe" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="16" rx="2"/><path d="M12 4v16"/><path d="M10 11h.01M14 11h.01"/><path d="M4.5 20h15"/></symbol>
 </svg>
 
 <div class="grain" aria-hidden="true"></div>
@@ -126,6 +130,7 @@
       <div class="side-rank"><b id="sideRank">뉴비 크루</b><small id="sideRankNext"></small></div>
       <div class="side-stamp"><svg><use href="#i-stamp"/></svg><div><b id="sideStamps">0</b><span>개의 도장</span></div></div>
       <div class="side-points"><span>크루 포인트</span><b id="sidePoints">0</b></div>
+      <div class="side-points"><span>아지트 코인</span><b id="sideCoins">0</b></div>
       <p class="side-quote">“서두르지 않아도 돼.<br>여긴 네가 돌아오는 곳이야.”</p>
     </div>
   </aside>
@@ -196,6 +201,28 @@
           </div>
         </article>
       </div>
+
+      <section class="card room-card" id="roomCard" aria-label="내 아지트 방 꾸미기">
+        <div class="room-head">
+          <div>
+            <p class="eyebrow">MY AZIT · ROOM 09</p>
+            <h2 class="card-title serif">내 아지트 방</h2>
+            <p class="game-desc">여기서 만든 것들이 코인으로 쌓여. 코인으로 소품을 사서 네 방에 하나씩 놓아봐.</p>
+          </div>
+          <div class="coin-pill" title="아지트 코인"><svg><use href="#i-star"/></svg><b id="coinBalance">0</b><span>코인</span></div>
+        </div>
+        <div class="room-grid">
+          <div class="room-stage-wrap">
+            <div class="room-stage" id="roomStage" role="img" aria-label="내 아지트 방"></div>
+            <p class="room-caption" id="roomCaption">아직 텅 빈 방이야. 아래 상점에서 첫 소품을 골라봐.</p>
+          </div>
+          <div class="room-shop">
+            <div class="room-shop-head"><b>아지트 샵</b><span id="ownCount">0 / 10</span></div>
+            <div class="shop-list" id="shopList"></div>
+            <p class="room-shop-foot">산 소품은 언제든 빼고 다시 놓을 수 있어.</p>
+          </div>
+        </div>
+      </section>
 
       <div class="quick-grid">
         <button class="quick" data-go="workshop"><span class="quick-ico"><svg><use href="#i-whisk"/></svg></span><span><b>성취감 공방</b><small>빵과 시그니처 음료 만들기</small></span><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
@@ -526,6 +553,19 @@
             <button class="btn btn-primary" id="letterSave"><svg><use href="#i-send"/></svg> 우체통에 넣기</button>
             <p class="inline-msg" id="letterMsg"></p>
             <div class="letter-list" id="letterList"></div>
+          </article>
+
+          <article class="card capsule-card">
+            <div class="card-head">
+              <div><p class="eyebrow">TIME CAPSULE</p><h2 class="card-title serif">미래의 나에게</h2></div>
+              <svg class="head-ico"><use href="#i-clock"/></svg>
+            </div>
+            <p class="game-desc">3일 뒤, 7일 뒤의 내가 열어볼 한 통.<br>봉인하면 그날까지 봉투가 잠겨 있어.</p>
+            <div class="chips" id="capsuleDayChips"></div>
+            <label class="field"><span class="field-label">남길 말 <em id="capsuleLen">0자</em></span><textarea id="capsuleText" rows="5" maxlength="800" placeholder="3일 뒤의 나에게… 지금 뭐라고 말해두고 싶어?"></textarea></label>
+            <button class="btn btn-primary" id="capsuleSeal"><svg><use href="#i-lock"/></svg> 봉인하기</button>
+            <p class="inline-msg" id="capsuleMsg"></p>
+            <div class="capsule-list" id="capsuleList"></div>
           </article>
 
           <article class="card label-card">

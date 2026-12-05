@@ -22,7 +22,8 @@
     talk: { topic: null, path: [], deep: false, done: false },
     breaths: [], groundings: [], letters: [], labels: [], diary: [], music: [], storyLikes: [], storyNotes: {},
     days: {}, fortune: null, reportMeta: { org: '', memo: '' },
-    games: { wait: { plays: 0, wins: 0, best: 0 }, focus: { plays: 0, bestAcc: 0, bestScore: 0 } }
+    games: { wait: { plays: 0, wins: 0, best: 0 }, focus: { plays: 0, bestAcc: 0, bestScore: 0 } },
+    coins: 0, room: { owned: [], placed: [], seeded: false }, capsules: []
   });
 
   let state;
@@ -33,6 +34,19 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be full */ }
+  }
+
+  /* 아지트 코인 — 활동할 때마다 포인트와 함께 쌓인다 */
+  function coinFor(pts) { return Math.max(1, Math.round(pts / 3)); }
+  function gain(pts, coins) {
+    const c = coins == null ? coinFor(pts) : coins;
+    state.points += pts;
+    state.coins = (state.coins || 0) + c;
+    return c;
+  }
+  function grantCoins(n) {
+    state.coins = (state.coins || 0) + n;
+    save(); renderCounters();
   }
   function day(k = dkey()) {
     if (!state.days[k]) state.days[k] = { mood: 0, positives: 0, impulses: [] };
@@ -91,10 +105,10 @@
     }
   }
   function reward(pts, stamps, msg, icon) {
-    state.points += pts;
+    const c = gain(pts);
     if (stamps) state.stampsExtra = (state.stampsExtra || 0) + stamps;
     save(); renderCounters();
-    if (msg) toast(msg, icon || 'spark');
+    if (msg) toast(msg + ' · +' + c + '코인', icon || 'spark');
   }
 
   /* ---------- counters / profile ---------- */
@@ -103,6 +117,8 @@
     $('#sidePoints').textContent = state.points;
     $('#topStamps').textContent = totalStamps();
     $('#topPoints').textContent = state.points;
+    if ($('#sideCoins')) $('#sideCoins').textContent = state.coins || 0;
+    if ($('#coinBalance')) $('#coinBalance').textContent = state.coins || 0;
     if (state.profile) {
       const initial = state.profile.nick.slice(0, 1);
       $('#avatarInitial').textContent = initial;
@@ -319,14 +335,14 @@
     const k = dkey();
     if (state.attendance.includes(k)) { toast('오늘은 이미 찍었어. 내일 또 만나.', 'stamp'); renderStampBoard(); return; }
     state.attendance.push(k);
-    state.points += 30;
+    gain(30);
     save(); renderCounters(); renderStampBoard(k);
     const p = state.profile || { nick: '크루' };
     const msg = pick(AZIT.stampsPraise, state.attendance.length).replace(/\{n\}/g, esc(p.nick));
     $('#attendMsg').textContent = msg;
     $('#attendMsg').classList.add('good');
     confetti(20);
-    toast('출석 도장 +1 · +30P', 'stamp');
+    toast('출석 도장 +1 · +30P · +10코인', 'stamp');
   }
 
   /* ---------- goals ---------- */
@@ -1394,7 +1410,7 @@
     if (wait.raf) cancelAnimationFrame(wait.raf);
     state.games.wait.plays++; state.games.wait.wins++;
     state.games.wait.best = Math.max(state.games.wait.best || 0, 5);
-    state.points += 50;
+    gain(50);
     save(); renderWaitStats(); renderCounters();
     $('#temptBtn').disabled = true;
     $('#temptBtn').textContent = '받았어 · +50';
@@ -1405,7 +1421,7 @@
     $('#waitMsg').textContent = msg + ' +50P';
     $('#waitMsg').classList.add('good');
     confetti(18);
-    toast('5초 성공 · +50P', 'spark');
+    toast('5초 성공 · +50P · +17코인', 'spark');
     wait.timer = setTimeout(() => waitReset('한 번 더 하기'), 1800);
   }
   function waitPress() {
@@ -1414,7 +1430,7 @@
     if (wait.raf) cancelAnimationFrame(wait.raf);
     const el = (performance.now() - wait.t0) / 1000;
     state.games.wait.plays++;
-    state.points += 10;
+    gain(10);
     save(); renderWaitStats(); renderCounters();
     $('#temptBtn').disabled = true;
     $('#temptBtn').textContent = '지금 눌렀어 · +10';
@@ -1422,7 +1438,7 @@
     $('#waitRing').classList.remove('waiting');
     $('#waitMsg').textContent = pick(['지금 당긴 것도 네 선택이야. +10. 급할 땐 급한 대로 가면 돼.', '바로 누르는 손도 나쁘지 않아. +10. 다음엔 5초를 한번 믿어볼까?', '지금이 좋았구나. +10. 언제든 다시 해볼 수 있어.'], state.games.wait.plays) + ' +10P';
     $('#waitMsg').classList.add('good');
-    toast('바로 누르기 · +10P', 'play');
+    toast('바로 누르기 · +10P · +3코인', 'play');
     wait.timer = setTimeout(() => waitReset('한 번 더 하기'), 1800);
   }
 
@@ -1494,7 +1510,8 @@
     const restraint = focus.red ? Math.round((focus.redAvoid / focus.red) * 100) : 100;
     state.games.focus.plays++;
     if (acc >= (state.games.focus.bestAcc || 0)) { state.games.focus.bestAcc = acc; state.games.focus.bestScore = focus.score; }
-    state.points += Math.max(0, Math.round(focus.score / 4));
+    const focusPts = Math.max(0, Math.round(focus.score / 4));
+    if (focusPts > 0) gain(focusPts); else gain(0, 2);
     save(); renderCounters(); renderReport();
     const report = $('#focusReport');
     report.hidden = false;
@@ -1523,7 +1540,7 @@
     $$('[data-heart]', grid).forEach((b) => b.onclick = () => {
       const id = b.dataset.heart;
       if (state.hearts.includes(id)) state.hearts = state.hearts.filter((x) => x !== id);
-      else { state.hearts.push(id); state.points += 2; }
+      else { state.hearts.push(id); gain(2); }
       save(); renderCounters(); renderGallery();
     });
     $$('[data-save-note]', grid).forEach((b) => b.onclick = () => {
@@ -2267,6 +2284,260 @@
   }
   function closeSheet() { $('#sheet').hidden = true; }
 
+  /* ---------- my azit room (소품 수집) ---------- */
+  function itemById(id) { return AZIT.roomItems.find((x) => x.id === id) || null; }
+  function ensureRoom() {
+    if (!state.room || typeof state.room !== 'object') state.room = { owned: [], placed: [], seeded: false };
+    if (!Array.isArray(state.room.owned)) state.room.owned = [];
+    if (!Array.isArray(state.room.placed)) state.room.placed = [];
+    state.room.owned = state.room.owned.filter((id) => !!itemById(id));
+    state.room.placed = state.room.placed.filter((id) => state.room.owned.includes(id));
+  }
+  function roomSceneSVG() {
+    const stars = [[104, 100, 1.7], [134, 118, 1.1], [188, 92, 1.4], [200, 138, 1], [122, 156, 1.3], [170, 168, .9], [92, 128, 1.1]]
+      .map((p) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#F3E9DA" opacity=".55"/>').join('');
+    const planks = [366, 386, 410, 440, 476]
+      .map((y) => '<path d="M0 ' + y + 'H800"/>').join('');
+    const seams = [[132, 366, 74], [392, 366, 56], [626, 366, 110], [232, 440, 60], [540, 440, 56]]
+      .map((p) => '<path d="M' + p[0] + ' ' + p[1] + 'V' + (p[1] + p[2]) + '"/>').join('');
+    return '<defs>' +
+      '<linearGradient id="rzWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C221A"/><stop offset="1" stop-color="#1B1611"/></linearGradient>' +
+      '<linearGradient id="rzFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D2C1F"/><stop offset="1" stop-color="#201711"/></linearGradient>' +
+      '<radialGradient id="rzPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E9A94F" stop-opacity=".13"/><stop offset="1" stop-color="#E9A94F" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="rzSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141B22"/><stop offset="1" stop-color="#20262A"/></linearGradient>' +
+      '<clipPath id="rzWinClip"><path d="M74 238V132a71 71 0 0 1 142 0v106z"/></clipPath>' +
+      '</defs>' +
+      '<rect width="800" height="500" fill="url(#rzWall)"/>' +
+      '<g stroke="#F3E9DA" stroke-opacity=".035" stroke-width="1"><path d="M160 0V346M320 0V346M480 0V346M640 0V346"/></g>' +
+      '<g stroke="#F3E9DA" stroke-opacity=".03" stroke-width="1"><path d="M0 96H800M0 210H800"/></g>' +
+      '<ellipse cx="390" cy="300" rx="300" ry="180" fill="url(#rzPool)"/>' +
+      '<rect y="346" width="800" height="154" fill="url(#rzFloor)"/>' +
+      '<g stroke="#F3E9DA" stroke-opacity=".05" stroke-width="1">' + planks + seams + '</g>' +
+      '<rect y="340" width="800" height="7" fill="#F3E9DA" opacity=".06"/>' +
+      '<ellipse cx="360" cy="452" rx="228" ry="40" fill="#2C2019"/>' +
+      '<ellipse cx="360" cy="452" rx="228" ry="40" fill="none" stroke="#F3E9DA" stroke-opacity=".07" stroke-width="2"/>' +
+      '<ellipse cx="360" cy="452" rx="184" ry="29" fill="none" stroke="#F3E9DA" stroke-opacity=".05" stroke-width="2"/>' +
+      /* window */
+      '<path d="M64 246V130a81 81 0 0 1 162 0v116z" fill="#241C15" stroke="#6B4A32" stroke-width="8"/>' +
+      '<g clip-path="url(#rzWinClip)">' +
+      '<rect x="74" y="59" width="142" height="180" fill="url(#rzSky)"/>' +
+      '<circle cx="154" cy="126" r="25" fill="#F4C57C" opacity=".92"/>' +
+      '<circle cx="165" cy="117" r="23" fill="#17202A"/>' +
+      stars +
+      '<path d="M74 202c22-16 34-6 48 2 16 9 30 2 44-6 16-9 30-4 50 6v35H74z" fill="#12181C" opacity=".9"/>' +
+      '</g>' +
+      '<g stroke="#6B4A32" stroke-width="4"><path d="M145 62V238"/><path d="M74 152h142"/></g>' +
+      '<rect x="54" y="244" width="182" height="11" rx="3" fill="#5A3E2A"/>' +
+      '<rect x="54" y="244" width="182" height="4" rx="2" fill="#7A5535"/>' +
+      /* desk */
+      '<ellipse cx="400" cy="408" rx="204" ry="15" fill="#0B0806" opacity=".4"/>' +
+      '<rect x="226" y="308" width="14" height="92" rx="3" fill="#4E3625"/>' +
+      '<rect x="562" y="308" width="14" height="92" rx="3" fill="#4E3625"/>' +
+      '<rect x="452" y="308" width="120" height="90" rx="4" fill="#483122"/>' +
+      '<g stroke="#F3E9DA" stroke-opacity=".09" stroke-width="1.6"><path d="M452 352h120"/><path d="M512 308v44M512 352v46"/></g>' +
+      '<g fill="#C7A578" opacity=".8"><circle cx="480" cy="330" r="2.4"/><circle cx="480" cy="374" r="2.4"/></g>' +
+      '<rect x="212" y="294" width="378" height="15" rx="4" fill="#6B4A32"/>' +
+      '<rect x="212" y="294" width="378" height="5" rx="2.5" fill="#8A6440"/>' +
+      '<rect x="212" y="305" width="378" height="4" fill="#0B0806" opacity=".25"/>' +
+      /* hook for headset (only when it is hanging in the room) */
+      (state.room.placed.includes('headset')
+        ? '<circle cx="537" cy="172" r="2.6" fill="#CDBDA7" opacity=".55"/><path d="M537 174v14" stroke="#CDBDA7" stroke-opacity=".45" stroke-width="2.2"/>'
+        : '');
+  }
+  function roomPlacedSVG() {
+    return (state.room.placed || []).map((id) => {
+      const it = itemById(id);
+      if (!it) return '';
+      const s = it.s || 1;
+      const top = it.y - it.bh * s;
+      return '<g class="rz-item rz-' + it.id + '" transform="translate(' + it.x + ' ' + top.toFixed(1) + ') scale(' + s + ')">' + it.art() + '</g>';
+    }).join('');
+  }
+  function itemThumb(it) {
+    return '<svg viewBox="0 0 ' + (it.bw || 100) + ' ' + it.bh + '" aria-hidden="true">' + it.art() + '</svg>';
+  }
+  function renderRoom() {
+    ensureRoom();
+    const stage = $('#roomStage');
+    if (stage) {
+      stage.innerHTML = '<svg viewBox="0 0 800 500"><title>내 아지트 방</title>' + roomSceneSVG() + roomPlacedSVG() + '</svg>';
+    }
+    const cap = $('#roomCaption');
+    if (cap) {
+      const n = state.room.placed.length;
+      cap.innerHTML = n
+        ? '네 방에 소품 <b>' + n + '개</b>가 놓여 있어. 마음이 바뀌면 상점에서 빼고 다시 놓으면 돼.'
+        : '아직 텅 빈 방이야. 아래 상점에서 첫 소품을 골라봐.';
+    }
+    const own = $('#ownCount');
+    if (own) own.textContent = state.room.owned.length + ' / ' + AZIT.roomItems.length;
+    renderShop();
+    renderCounters();
+    renderBadges();
+  }
+  function renderShop() {
+    const list = $('#shopList');
+    if (!list) return;
+    list.innerHTML = AZIT.roomItems.map((it) => {
+      const owned = state.room.owned.includes(it.id);
+      const placed = state.room.placed.includes(it.id);
+      const coin = state.coins || 0;
+      const can = coin >= it.price;
+      const btn = owned
+        ? '<button type="button" class="shop-btn' + (placed ? ' is-on' : '') + '" data-place="' + it.id + '">' + (placed ? '빼기' : '놓기') + '</button>'
+        : '<button type="button" class="shop-btn" data-buy="' + it.id + '"' + (can ? '' : ' disabled') + '>' + (can ? it.price + ' 코인' : '코인 부족') + '</button>';
+      const status = owned ? (placed ? '방에 있음' : '보관함에 있음') : it.price + ' 코인 · ' + it.note;
+      return '<div class="shop-item' + (placed ? ' is-placed' : '') + '" title="' + esc(it.note) + '">' +
+        '<span class="shop-thumb">' + itemThumb(it) + '</span>' +
+        '<span class="shop-info"><b>' + esc(it.name) + '</b><small>' + esc(status) + '</small></span>' + btn + '</div>';
+    }).join('');
+  }
+  function buyItem(id) {
+    ensureRoom();
+    const it = itemById(id);
+    if (!it || state.room.owned.includes(id)) return;
+    if ((state.coins || 0) < it.price) { toast('코인이 조금 모자라. 출석하거나 하나 만들고 오면 쌓여.', 'star'); return; }
+    state.coins -= it.price;
+    state.room.owned.push(id);
+    state.room.placed.push(id);
+    save(); renderRoom();
+    confetti(14);
+    toast('“' + it.name + '”, 샀어. 바로 방에 놓았어.', 'star');
+  }
+  function togglePlaced(id) {
+    ensureRoom();
+    if (!state.room.owned.includes(id)) return;
+    const it = itemById(id);
+    const i = state.room.placed.indexOf(id);
+    if (i >= 0) { state.room.placed.splice(i, 1); toast('“' + (it ? it.name : '소품') + '”을 잠깐 치웠어.', 'star'); }
+    else { state.room.placed.push(id); toast('“' + (it ? it.name : '소품') + '”을 다시 놓았어.', 'star'); }
+    save(); renderRoom();
+  }
+  function grantRoomSeed() {
+    ensureRoom();
+    if (state.room.seeded) return false;
+    state.room.seeded = true;
+    state.coins = (state.coins || 0) + 60;
+    save();
+    return true;
+  }
+
+  /* ---------- time capsule (미래의 나에게) ---------- */
+  let capDays = 3;
+  function ensureCaps() { if (!Array.isArray(state.capsules)) state.capsules = []; }
+  function capStart(days) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + days);
+    return d.getTime();
+  }
+  function capMaintain() {
+    ensureCaps();
+    state.capsules.forEach((c) => {
+      if (!c || typeof c !== 'object') return;
+      if (!c.id) c.id = uid();
+      if (!c.days) c.days = 3;
+      if (!c.unlockAt) c.unlockAt = capStart(c.days);
+      if (!c.createdAt) c.createdAt = new Date(c.unlockAt - c.days * 86400000).toISOString();
+    });
+  }
+  function capStatus(c, now) {
+    if (c.unlockAt <= now) return { ready: true, dday: c.openedAt ? '읽음' : '지금 열기' };
+    return { ready: false, dday: 'D-' + Math.ceil((c.unlockAt - now) / 86400000) };
+  }
+  function capDayText(ts) { return dayLabel(dkey(new Date(ts))); }
+  function updateCapsuleLen() {
+    const ta = $('#capsuleText'), el = $('#capsuleLen');
+    if (ta && el) el.textContent = (ta.value || '').length + '자';
+  }
+  function renderCapsules() {
+    capMaintain();
+    const chips = $('#capsuleDayChips');
+    if (chips) chips.innerHTML = [3, 7].map((d) => '<button type="button" class="chip' + (capDays === d ? ' is-on' : '') + '" data-capday="' + d + '">' + d + '일 뒤</button>').join('');
+    const list = $('#capsuleList');
+    if (!list) return;
+    const now = Date.now();
+    const arr = state.capsules.slice().sort((a, b) => {
+      const ra = a.unlockAt <= now ? 0 : 1, rb = b.unlockAt <= now ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      return ra === 0 ? b.unlockAt - a.unlockAt : a.unlockAt - b.unlockAt;
+    });
+    if (!arr.length) {
+      list.innerHTML = '<p class="cap-empty">아직 봉인한 봉투가 없어.<br>3일 뒤, 7일 뒤의 널 위해 한 통 남겨봐.</p>';
+      return;
+    }
+    list.innerHTML = arr.map((c) => {
+      const st = capStatus(c, now);
+      const opened = !!c.openedAt;
+      const cls = 'cap-item' + (st.ready ? ' is-ready' : ' is-locked') + (opened ? ' is-open' : '');
+      const created = capDayText(new Date(c.createdAt).getTime());
+      const unlock = capDayText(c.unlockAt);
+      const small = opened
+        ? '봉인 ' + created + ' · ' + capDayText(new Date(c.openedAt).getTime()) + '에 열어봤어'
+        : st.ready ? '봉인 다 풀렸어. 눌러서 열어봐' : '봉인 ' + created + ' · ' + unlock + '에 열려';
+      return '<article class="' + cls + '" data-cap="' + c.id + '" tabindex="0" role="button" aria-label="' + esc(c.days + '일 뒤의 나에게 보낸 타임캡슐') + '">' +
+        '<div class="cap-top"><span class="cap-env" aria-hidden="true"></span>' +
+        '<span class="cap-meta"><b>' + c.days + '일 뒤의 나에게</b><small>' + small + '</small></span>' +
+        '<span class="cap-dday">' + st.dday + '</span></div>' +
+        (opened ? '<div class="cap-letter"><p>' + esc(c.text) + '</p><span>봉인 ' + created + ' · 개봉 ' + capDayText(new Date(c.openedAt).getTime()) + '</span></div>' : '') +
+        '</article>';
+    }).join('');
+  }
+  function sealCapsule() {
+    capMaintain();
+    const ta = $('#capsuleText');
+    const text = (ta.value || '').trim();
+    if (!text) { toast('한 줄이라도 괜찮아. 미래의 너에게.', 'letter'); if (ta) ta.focus(); return; }
+    if (state.capsules.length >= 30) { toast('봉투가 꽤 많아. 하나씩 열어보자.', 'letter'); return; }
+    const unlockAt = capStart(capDays);
+    const c = { id: uid(), days: capDays, text: text, createdAt: new Date().toISOString(), unlockAt: unlockAt, openedAt: null };
+    state.capsules.unshift(c);
+    save();
+    ta.value = ''; updateCapsuleLen();
+    renderCapsules();
+    const node = $('[data-cap="' + c.id + '"]');
+    if (node) { node.classList.add('is-new'); node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    const msg = $('#capsuleMsg');
+    if (msg) { msg.textContent = '봉인 완료 · ' + capDayText(unlockAt) + '에 열려. 그날 다시 와줘.'; msg.classList.add('good'); }
+    confetti(20);
+    grantCoins(3);
+    toast(capDays + '일 뒤 봉투에 봉인했어 · +3코인', 'lock');
+  }
+  function capOpen(id, el) {
+    capMaintain();
+    const c = state.capsules.find((x) => x.id === id);
+    if (!c) return;
+    const now = Date.now();
+    if (c.unlockAt > now) {
+      toast('아직 봉인이 풀리지 않았어. ' + capDayText(c.unlockAt) + '에 열려 · D-' + Math.ceil((c.unlockAt - now) / 86400000), 'lock');
+      if (el) { el.classList.remove('is-ready'); void el.offsetWidth; el.classList.add('is-ready'); }
+      return;
+    }
+    if (c.openedAt) {
+      const letter = el && el.querySelector('.cap-letter');
+      if (letter) letter.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    c.openedAt = new Date().toISOString();
+    save();
+    const stamp = capDayText(new Date(c.openedAt).getTime());
+    if (el) {
+      el.classList.remove('is-ready', 'is-locked');
+      el.classList.add('is-open');
+      const dd = el.querySelector('.cap-dday');
+      if (dd) dd.textContent = '읽음';
+      const small = el.querySelector('.cap-meta small');
+      if (small) small.textContent = '봉인 ' + capDayText(new Date(c.createdAt).getTime()) + ' · ' + stamp + '에 열어봤어';
+      const div = document.createElement('div');
+      div.className = 'cap-letter';
+      div.innerHTML = '<p>' + esc(c.text) + '</p><span>봉인 ' + capDayText(new Date(c.createdAt).getTime()) + ' · 개봉 ' + stamp + '</span>';
+      el.appendChild(div);
+    } else renderCapsules();
+    confetti(18);
+    grantCoins(5);
+    toast('봉인이 풀렸어. 기다린 만큼, 여기 있었어 · +5코인', 'spark');
+  }
+
   /* ---------- views ---------- */
   const views = ['home', 'workshop', 'play', 'gallery', 'story', 'mentor', 'me'];
   let current = 'home';
@@ -2284,8 +2555,8 @@
     if (name === 'gallery') renderGallery();
     if (name === 'story') renderStory();
     if (name === 'mentor') { renderChat(); renderFlip(); }
-    if (name === 'me') { renderGoals(); renderBadges(); renderLetters(); renderLabels(); renderDiary(); renderPlaylist(); renderReport(); }
-    if (name === 'home') { renderMember(); renderStampBoard(); renderGoals(); renderFortune(); }
+    if (name === 'me') { renderGoals(); renderBadges(); renderLetters(); renderLabels(); renderDiary(); renderPlaylist(); renderReport(); renderCapsules(); }
+    if (name === 'home') { renderMember(); renderStampBoard(); renderGoals(); renderFortune(); renderRoom(); }
     if (name === 'me') { renderCrew(); }
   }
 
@@ -2351,6 +2622,8 @@
   function buildApp() {
     renderMember(); renderCounters(); renderStampBoard(); renderGoals(); renderBadges(); renderFortune(); renderCrew();
     renderMenu(); renderWaitStats(); renderGallery(); renderChat(); renderFlip(); renderLetters(); renderLabels(); renderDiary(); renderPlaylist(); renderReport();
+    const roomSeeded = grantRoomSeed();
+    renderRoom(); renderCapsules(); updateCapsuleLen();
     if (state.reportMeta) { $('#reportOrg').value = state.reportMeta.org || ''; $('#reportMemo').value = state.reportMeta.memo || ''; }
     $('#fortuneBtn').onclick = openFortune;
     $$('#storyTabs [data-stab]').forEach((b) => b.onclick = () => {
@@ -2432,6 +2705,35 @@
       $('#groundSee').value = ''; $('#groundHear').value = ''; $('#groundTouch').value = '';
     };
 
+    // my azit room
+    $('#shopList').onclick = (e) => {
+      const buy = e.target.closest('[data-buy]');
+      if (buy) { buyItem(buy.dataset.buy); return; }
+      const place = e.target.closest('[data-place]');
+      if (place) togglePlaced(place.dataset.place);
+    };
+
+    // time capsule
+    $('#capsuleDayChips').onclick = (e) => {
+      const b = e.target.closest('[data-capday]');
+      if (!b) return;
+      capDays = +b.dataset.capday;
+      renderCapsules();
+      const ta = $('#capsuleText');
+      if (ta) { ta.placeholder = capDays + '일 뒤의 나에게… 지금 뭐라고 말해두고 싶어?'; ta.focus(); }
+    };
+    $('#capsuleSeal').onclick = sealCapsule;
+    $('#capsuleText').oninput = updateCapsuleLen;
+    $('#capsuleList').onclick = (e) => {
+      const el = e.target.closest('[data-cap]');
+      if (el) capOpen(el.dataset.cap, el);
+    };
+    $('#capsuleList').onkeydown = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = e.target.closest('[data-cap]');
+      if (el) { e.preventDefault(); capOpen(el.dataset.cap, el); }
+    };
+
     // me tabs
     $$('#meTabs [data-metab]').forEach((b) => b.onclick = () => switchMe(b.dataset.metab));
     $('#letterSave').onclick = saveLetter;
@@ -2487,8 +2789,8 @@
     $('#musicAdd').onclick = addMusic;
     $('#plusBtn').onclick = () => {
       const d = day(); d.positives = (d.positives || 0) + 1;
-      save(); state.points += 2; save(); renderCounters(); renderReport();
-      toast('하나 해냈어 · +2P', 'plus');
+      save(); gain(2); save(); renderCounters(); renderReport();
+      toast('하나 해냈어 · +2P · +1코인', 'plus');
     };
     $('#impulseBtn').onclick = openImpulse;
     $('#sheetClose').onclick = closeSheet;
@@ -2507,13 +2809,14 @@
     const greet = h < 5 ? '아직 깨어 있었네' : h < 11 ? '좋은 아침이야' : h < 17 ? '오후도 잘 지나가고 있지' : h < 22 ? '오늘도 수고 많았어' : '늦은 밤에도 와줬네';
     $('#heroSub').textContent = greet + ', ' + p.nick + '. 여기선 네가 만들고 싶은 대로 해봐. 오늘은 그냥 앉아 있어도 돼.';
     $('#todayLine').textContent = dayLabel(dkey()) + ' · CREW ONLY';
+    if (roomSeeded) setTimeout(() => toast('아지트 살림 코인 60개를 챙겨뒀어. 방에 소품을 놓아봐.', 'star'), 1200);
   }
 
   function switchMe(tab) {
     $$('#meTabs [data-metab]').forEach((x) => x.classList.toggle('is-on', x.dataset.metab === tab));
     $$('.me-panel').forEach((p) => { p.hidden = p.id !== 'panel-' + tab; });
     if (tab === 'report') renderReport();
-    if (tab === 'keepsake') { renderLetters(); renderLabels(); }
+    if (tab === 'keepsake') { renderLetters(); renderLabels(); renderCapsules(); }
     if (tab === 'daily') { renderDiary(); renderPlaylist(); }
   }
 

@@ -202,6 +202,123 @@ const AZIT = {
     { id: 'label', name: '내 이름', icon: 'spark', need: s => s.labels.length >= 1 },
     { id: 'diary', name: '오늘의 기록자', icon: 'leaf', need: s => s.diary.length >= 3 },
     { id: 'art', name: '전시관 단골', icon: 'frame', need: s => Object.keys(s.notes).length >= 3 },
-    { id: 'story', name: '이야기 손님', icon: 'book', need: s => Object.keys(s.storyNotes || {}).length >= 1 }
+    { id: 'story', name: '이야기 손님', icon: 'book', need: s => Object.keys(s.storyNotes || {}).length >= 1 },
+    { id: 'room3', name: '내 방의 주인', icon: 'star', need: s => (s.room && s.room.owned ? s.room.owned.length : 0) >= 3 },
+    { id: 'capsule1', name: '미래의 나에게', icon: 'clock', need: s => (s.capsules || []).length >= 1 }
+  ],
+
+  /* 내 아지트 방 소품 — x,y는 800×500 방 안 배치 좌표(왼쪽·바닥선), s는 크기 배율 */
+  roomItems: [
+    {
+      id: 'mug', name: '머그컵', price: 12, note: '식지 않은 온기', x: 430, y: 300, s: .36, bh: 110,
+      art: () => '<ellipse cx="48" cy="100" rx="28" ry="5" fill="#0B0806" opacity=".35"/>' +
+        '<path d="M74 44h6a14 14 0 0 1 0 28h-6v-7h5a7 7 0 0 0 0-14h-5z" fill="#B4613F"/>' +
+        '<path d="M22 34h52v42a16 16 0 0 1-16 16H38a16 16 0 0 1-16-16z" fill="#C8714D"/>' +
+        '<ellipse cx="48" cy="34" rx="26" ry="6.5" fill="#4A2E22"/>' +
+        '<ellipse cx="48" cy="33" rx="21" ry="4.6" fill="#6E4430"/>' +
+        '<path d="M24 48v24" stroke="#F3E9DA" stroke-opacity=".14" stroke-width="3" stroke-linecap="round"/>' +
+        '<g stroke="#F3E9DA" stroke-opacity=".4" fill="none" stroke-linecap="round" stroke-width="2.4"><path d="M38 20c-4-6 3-9 0-15"/><path d="M54 18c-4-6 3-9 0-15"/></g>'
+    },
+    {
+      id: 'camera', name: '필름카메라', price: 18, note: '아직 안 현상한 하루', x: 300, y: 300, s: .8, bh: 76,
+      art: () => '<ellipse cx="50" cy="70" rx="34" ry="4.5" fill="#0B0806" opacity=".35"/>' +
+        '<rect x="10" y="24" width="80" height="42" rx="7" fill="#33291F"/>' +
+        '<rect x="10" y="18" width="80" height="12" rx="5" fill="#43352A"/>' +
+        '<rect x="56" y="10" width="18" height="9" rx="2.5" fill="#43352A"/>' +
+        '<circle cx="24" cy="14" r="4" fill="#C8714D"/>' +
+        '<circle cx="46" cy="45" r="17" fill="#15100C" stroke="#E9A94F" stroke-opacity=".7" stroke-width="2"/>' +
+        '<circle cx="46" cy="45" r="9" fill="#4C3A2C"/>' +
+        '<circle cx="42" cy="41" r="3" fill="#F3E9DA" opacity=".3"/>' +
+        '<rect x="70" y="31" width="14" height="7" rx="2" fill="#E9A94F" opacity=".45"/>' +
+        '<path d="M12 60h76" stroke="#F3E9DA" stroke-opacity=".08" stroke-width="2"/>'
+    },
+    {
+      id: 'lamp', name: '웜 무드등', price: 26, note: '불 끄기 아쉬운 빛', x: 224, y: 300, s: .72, bh: 104,
+      art: () => '<ellipse cx="50" cy="98" rx="26" ry="5" fill="#0B0806" opacity=".4"/>' +
+        '<rect x="45" y="64" width="10" height="34" rx="4" fill="#7A5535"/>' +
+        '<ellipse cx="50" cy="97" rx="21" ry="4" fill="#6B4A32"/>' +
+        '<path d="M24 68c0-24 12-40 26-40s26 16 26 40z" fill="#F4C57C" opacity=".92"/>' +
+        '<path d="M30 66c0-20 9-34 20-34s20 14 20 34z" fill="#FFD9A0" opacity=".75"/>' +
+        '<circle cx="50" cy="55" r="13" fill="#FFF0D2" opacity=".6"/>' +
+        '<g stroke="#F4C57C" stroke-opacity=".3" stroke-linecap="round" stroke-width="2"><path d="M50 16v-8"/><path d="M28 25l-6-6"/><path d="M72 25l6-6"/></g>'
+    },
+    {
+      id: 'poster', name: '빈티지 포스터', price: 20, note: '어딘가의 여름', x: 630, y: 210, s: .95, bh: 138,
+      art: () => '<rect x="4" y="4" width="92" height="130" rx="3" fill="#E9DAC1"/>' +
+        '<circle cx="50" cy="46" r="20" fill="#C8714D"/>' +
+        '<g stroke="#C8714D" stroke-width="2.4" stroke-linecap="round" opacity=".65"><path d="M50 17v-6"/><path d="M50 75v6"/><path d="M21 46h-6"/><path d="M79 46h6"/></g>' +
+        '<path d="M4 98c14-10 26-10 38 0 12 10 24 10 46 0v32H4z" fill="#6F8A66" opacity=".9"/>' +
+        '<path d="M4 114c16-8 30-6 44 2 12 6 24 6 48-2v16H4z" fill="#93A78D" opacity=".8"/>' +
+        '<g fill="#8A6440" opacity=".55"><rect x="16" y="86" width="26" height="3" rx="1.5"/><rect x="16" y="92" width="15" height="3" rx="1.5"/></g>' +
+        '<rect x="4" y="4" width="92" height="130" rx="3" fill="none" stroke="#8A6440" stroke-width="3"/>'
+    },
+    {
+      id: 'plant', name: '몬스테라 화분', price: 24, note: '조용히 크는 것', x: 686, y: 446, s: .82, bh: 142,
+      art: () => '<ellipse cx="50" cy="136" rx="30" ry="5" fill="#0B0806" opacity=".35"/>' +
+        '<path d="M50 94V42" stroke="#5E7A57" stroke-width="3"/>' +
+        '<path d="M50 76c-16-2-26-12-26-24 14-2 26 8 26 24z" fill="#6F8A66"/>' +
+        '<path d="M50 62c16-2 26-12 26-24-14 1-26 10-26 24z" fill="#93A78D"/>' +
+        '<path d="M50 50c-12-6-16-18-12-30 12 4 16 16 12 30z" fill="#93A78D"/>' +
+        '<path d="M50 44c10-8 12-20 6-30-10 6-12 18-6 30z" fill="#6F8A66"/>' +
+        '<path d="M30 94h40l-5 36a6 6 0 0 1-6 5H41a6 6 0 0 1-6-5z" fill="#C8714D"/>' +
+        '<rect x="27" y="88" width="46" height="10" rx="3" fill="#B4613F"/>'
+    },
+    {
+      id: 'headset', name: '스튜디오 헤드셋', price: 28, note: '세상 소리 잠깐 끄기', x: 506, y: 242, s: .62, bh: 94,
+      art: () => '<circle cx="50" cy="6" r="3.4" fill="#E9A94F"/>' +
+        '<path d="M18 60V44a32 32 0 0 1 64 0v16" fill="none" stroke="#CDBDA7" stroke-width="7" stroke-linecap="round"/>' +
+        '<rect x="6" y="52" width="22" height="34" rx="9" fill="#33291F" stroke="#CDBDA7" stroke-width="3"/>' +
+        '<rect x="72" y="52" width="22" height="34" rx="9" fill="#33291F" stroke="#CDBDA7" stroke-width="3"/>' +
+        '<rect x="11" y="60" width="12" height="18" rx="6" fill="#E9A94F" opacity=".5"/>' +
+        '<rect x="77" y="60" width="12" height="18" rx="6" fill="#E9A94F" opacity=".5"/>'
+    },
+    {
+      id: 'lp', name: 'LP 턴테이블', price: 34, note: '바늘 떨어지는 소리', x: 476, y: 300, s: .84, bh: 88,
+      art: () => '<ellipse cx="60" cy="84" rx="50" ry="5" fill="#0B0806" opacity=".35"/>' +
+        '<rect x="10" y="48" width="100" height="34" rx="6" fill="#3B2E24"/>' +
+        '<ellipse cx="52" cy="48" rx="42" ry="13" fill="#4C3B2D"/>' +
+        '<ellipse cx="52" cy="46" rx="34" ry="10.5" fill="#15100C"/>' +
+        '<ellipse cx="52" cy="46" rx="22" ry="6.6" fill="none" stroke="#F3E9DA" stroke-opacity=".12" stroke-width="1.2"/>' +
+        '<ellipse cx="52" cy="46" rx="11" ry="3.6" fill="#E9A94F"/>' +
+        '<circle cx="94" cy="26" r="5" fill="#CDBDA7"/>' +
+        '<path d="M94 26l-6 12" stroke="#CDBDA7" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="98" cy="62" r="4" fill="#C8714D"/>' +
+        '<rect x="18" y="66" width="24" height="4" rx="2" fill="#F3E9DA" opacity=".12"/>'
+    },
+    {
+      id: 'cat', name: '고양이', price: 38, note: '먼저 와서 앉는 손님', x: 300, y: 452, s: .92, bh: 104,
+      art: () => '<ellipse cx="54" cy="98" rx="32" ry="5" fill="#0B0806" opacity=".3"/>' +
+        '<path d="M82 94c16-4 18-18 8-26" fill="none" stroke="#4E3D31" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M28 96c-4-24 6-38 22-38s26 14 22 38z" fill="#584437"/>' +
+        '<circle cx="50" cy="46" r="22" fill="#584437"/>' +
+        '<path d="M32 32l-5-18 17 9z" fill="#584437"/><path d="M68 32l5-18-17 9z" fill="#584437"/>' +
+        '<path d="M35 30l-3-11 10 5z" fill="#C8714D" opacity=".55"/><path d="M65 30l3-11-10 5z" fill="#C8714D" opacity=".55"/>' +
+        '<ellipse cx="50" cy="56" rx="12" ry="7.5" fill="#E4D3BC" opacity=".85"/>' +
+        '<g fill="#E9A94F"><ellipse cx="41" cy="44" rx="3.4" ry="3.8"/><ellipse cx="59" cy="44" rx="3.4" ry="3.8"/></g>' +
+        '<g fill="#1B1410"><ellipse cx="41" cy="44" rx="1.3" ry="3.1"/><ellipse cx="59" cy="44" rx="1.3" ry="3.1"/></g>' +
+        '<path d="M50 52l-2.6 3.2h5.2z" fill="#C8714D"/>' +
+        '<path d="M50 55.2v2M50 57.2c-2 1.8-4 1.6-5 .6M50 57.2c2 1.8 4 1.6 5 .6" stroke="#1B1410" stroke-opacity=".5" stroke-width="1.2" fill="none"/>' +
+        '<g stroke="#E4D3BC" stroke-opacity=".4" stroke-width="1.2"><path d="M38 58h-13M38 62h-13M62 58h13M62 62h13"/></g>'
+    },
+    {
+      id: 'neon', name: '네온사인', price: 42, note: '돌아오라고 켜두는 불', x: 318, y: 176, s: .85, bh: 84, bw: 180,
+      art: () => '<path d="M90 78v6" stroke="#CDBDA7" stroke-opacity=".35" stroke-width="2"/>' +
+        '<text x="90" y="58" text-anchor="middle" font-family="Noto Serif KR,Georgia,serif" font-size="48" font-weight="700" fill="none" stroke="#E9A94F" stroke-opacity=".22" stroke-width="12">AZIT 9</text>' +
+        '<text x="90" y="58" text-anchor="middle" font-family="Noto Serif KR,Georgia,serif" font-size="48" font-weight="700" fill="#F4C57C" stroke="#FFF0D2" stroke-opacity=".45" stroke-width="1.2">AZIT 9</text>' +
+        '<g fill="#F4C57C"><circle cx="16" cy="26" r="2.6"/><circle cx="168" cy="34" r="2"/></g>'
+    },
+    {
+      id: 'board', name: '스케이트보드', price: 48, note: '퇴근길에 기대둔 것', x: 590, y: 458, s: .85, bh: 224,
+      art: () => '<ellipse cx="52" cy="218" rx="28" ry="5" fill="#0B0806" opacity=".35"/>' +
+        '<g transform="rotate(-7 50 112)">' +
+        '<rect x="26" y="8" width="48" height="208" rx="24" fill="#C8714D"/>' +
+        '<rect x="34" y="8" width="13" height="208" rx="6.5" fill="#D98A66" opacity=".55"/>' +
+        '<rect x="26" y="8" width="48" height="208" rx="24" fill="none" stroke="#8E4A32" stroke-width="3"/>' +
+        '<path d="M26 62h48M26 152h48" stroke="#F3E9DA" stroke-opacity=".22" stroke-width="3"/>' +
+        '<circle cx="50" cy="35" r="5" fill="#3B2E24"/><circle cx="50" cy="189" r="5" fill="#3B2E24"/>' +
+        '<rect x="14" y="44" width="14" height="8" rx="3" fill="#CDBDA7"/><rect x="72" y="44" width="14" height="8" rx="3" fill="#CDBDA7"/>' +
+        '<rect x="14" y="172" width="14" height="8" rx="3" fill="#CDBDA7"/><rect x="72" y="172" width="14" height="8" rx="3" fill="#CDBDA7"/>' +
+        '</g>'
+    }
   ]
 };

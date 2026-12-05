@@ -1093,3 +1093,99 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------- MY AZIT ROOM ---------- */
+.room-card{padding:26px}
+.room-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.room-head .game-desc{margin-bottom:0}
+.coin-pill{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid rgba(233,169,79,.35);background:linear-gradient(160deg,rgba(233,169,79,.16),rgba(233,169,79,.05));border-radius:999px;padding:7px 13px;font-size:11px;color:var(--amber-soft);white-space:nowrap}
+.coin-pill svg{width:13px;height:13px;fill:rgba(233,169,79,.35);color:var(--amber)}
+.coin-pill b{font-family:var(--serif);font-size:16px;color:var(--cream);font-weight:600}
+.coin-pill span{color:var(--muted)}
+.room-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+.room-stage-wrap{min-width:0}
+.room-stage{border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);background:#1A1410;box-shadow:inset 0 0 70px rgba(0,0,0,.55),0 18px 40px -26px #000}
+.room-stage svg{display:block;width:100%;height:auto;fill:none;stroke:none}
+.room-stage .rz-item{animation:rzIn .55s ease both}
+@keyframes rzIn{from{opacity:0}to{opacity:1}}
+.room-stage .rz-neon{animation:rzIn .55s ease both, rzFlicker 6s ease-in-out infinite}
+@keyframes rzFlicker{0%,92%,100%{opacity:1}94%{opacity:.72}96%{opacity:.95}98%{opacity:.8}}
+.room-stage .rz-lamp{animation:rzIn .55s ease both, rzBreathe 5s ease-in-out infinite}
+@keyframes rzBreathe{0%,100%{opacity:1}50%{opacity:.86}}
+.room-caption{font-size:11.5px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+.room-caption b{color:var(--amber-soft);font-weight:600}
+.room-shop{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(0,0,0,.18)}
+.room-shop-head{display:flex;align-items:center;justify-content:space-between;padding:2px 3px 9px;border-bottom:1px solid var(--line);margin-bottom:9px}
+.room-shop-head b{font-size:12.5px;letter-spacing:.04em}
+.room-shop-head span{font-size:10.5px;color:var(--muted)}
+.shop-list{display:flex;flex-direction:column;gap:6px;padding-right:3px}
+.shop-list::-webkit-scrollbar{width:5px}
+.shop-list::-webkit-scrollbar-thumb{background:rgba(243,233,218,.14);border-radius:3px}
+.shop-item{display:flex;align-items:center;gap:9px;padding:6px 8px;border:1px solid transparent;border-radius:11px;background:rgba(243,233,218,.025);transition:.18s}
+.shop-item:hover{background:rgba(243,233,218,.05)}
+.shop-item.is-placed{background:rgba(233,169,79,.08);border-color:rgba(233,169,79,.26)}
+.shop-thumb{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgba(0,0,0,.28);border:1px solid var(--line);overflow:hidden}
+.shop-thumb svg{width:30px;height:30px;fill:none;stroke:none}
+.shop-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.shop-info b{font-size:12px;font-weight:600;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-info small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-btn{flex:none;font-size:10.5px;font-weight:600;border-radius:999px;padding:5px 10px;border:1px solid rgba(233,169,79,.4);color:var(--amber-soft);background:rgba(233,169,79,.1);white-space:nowrap;transition:.18s}
+.shop-btn:hover{background:rgba(233,169,79,.2)}
+.shop-btn:disabled{opacity:.5;cursor:not-allowed;border-color:var(--line);color:var(--muted);background:rgba(243,233,218,.03)}
+.shop-btn.is-on{border-color:rgba(147,167,141,.45);color:#C8D8C1;background:rgba(147,167,141,.14)}
+.room-shop-foot{font-size:10px;color:var(--muted);margin:9px 3px 0;opacity:.75}
+
+/* ---------- TIME CAPSULE (미래의 나에게) ---------- */
+.keep-grid .label-card{grid-column:1/-1}
+.capsule-card{padding:28px}
+.capsule-card .btn{margin-top:4px}
+#capsuleLen{font-style:normal;color:var(--muted);opacity:.8;margin-left:2px}
+.capsule-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.cap-item{border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(243,233,218,.055),rgba(243,233,218,.015));padding:12px 14px;cursor:pointer;transition:.2s}
+.cap-item:hover{border-color:rgba(233,169,79,.3)}
+.cap-item.is-new{animation:capSeal .5s ease both}
+@keyframes capSeal{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.cap-item.is-ready{border-color:rgba(233,169,79,.45);background:linear-gradient(160deg,rgba(233,169,79,.14),rgba(233,169,79,.03));animation:capGlow 2.8s ease-in-out infinite}
+@keyframes capGlow{0%,100%{box-shadow:0 0 0 1px rgba(233,169,79,.06),0 10px 26px -20px rgba(233,169,79,.6)}50%{box-shadow:0 0 0 1px rgba(233,169,79,.2),0 10px 30px -14px rgba(233,169,79,.85)}}
+.cap-item.is-open{border-color:rgba(147,167,141,.35);background:linear-gradient(160deg,rgba(147,167,141,.09),rgba(147,167,141,.015))}
+.cap-top{display:flex;align-items:center;gap:12px}
+.cap-env{width:40px;height:29px;flex:none;position:relative;border-radius:4px;overflow:hidden;background:linear-gradient(160deg,#E9D6B8,#C09F72);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),0 3px 9px -4px rgba(0,0,0,.7)}
+.cap-env::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#FAF1E0,#E0C8A3);clip-path:polygon(0 0,50% 64%,100% 0)}
+.cap-env::after{content:"";position:absolute;left:50%;top:56%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#C8714D;box-shadow:0 0 0 3px rgba(200,113,77,.18)}
+.cap-item.is-ready .cap-env{animation:capShake 2.4s ease-in-out infinite}
+@keyframes capShake{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-5deg)}96%{transform:rotate(4deg)}}
+.cap-item.is-open .cap-env{background:linear-gradient(160deg,#7E8F76,#54644E)}
+.cap-item.is-open .cap-env::before{background:linear-gradient(160deg,#AFC1A6,#6E8067);clip-path:polygon(0 0,50% 30%,100% 0)}
+.cap-item.is-open .cap-env::after{background:#F3E9DA;box-shadow:none}
+.cap-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cap-meta b{font-size:12.5px;font-weight:600;color:var(--cream)}
+.cap-meta small{font-size:10.5px;color:var(--muted);line-height:1.45}
+.cap-dday{flex:none;font-family:var(--serif);font-size:12px;color:var(--amber);border:1px solid rgba(233,169,79,.35);border-radius:999px;padding:4px 9px;white-space:nowrap;background:rgba(233,169,79,.08)}
+.cap-item.is-locked .cap-dday{color:var(--muted);border-color:var(--line);background:rgba(243,233,218,.03)}
+.cap-item.is-open .cap-dday{color:#C8D8C1;border-color:rgba(147,167,141,.4);background:rgba(147,167,141,.1)}
+.cap-letter{margin-top:11px;padding:13px 14px;border-radius:10px;background:rgba(0,0,0,.24);border-left:2px solid rgba(233,169,79,.4);animation:capLetter .5s ease both}
+.cap-letter p{margin:0;font-family:var(--serif);font-size:12.5px;line-height:1.85;color:var(--cream-dim);white-space:pre-wrap;word-break:break-word}
+.cap-letter span{display:block;margin-top:9px;font-size:10px;color:var(--muted);letter-spacing:.03em}
+@keyframes capLetter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cap-empty{font-size:11.5px;color:var(--muted);line-height:1.7;border:1px dashed rgba(243,233,218,.13);border-radius:12px;padding:14px;text-align:center}
+
+@media (min-width:901px){
+  .shop-list{max-height:275px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 13px),transparent);
+    mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 13px),transparent)}
+  .shop-list::-webkit-scrollbar{width:4px}
+  .shop-list::-webkit-scrollbar-thumb{background:rgba(243,233,218,.16);border-radius:2px}
+}
+@media (max-width:900px){
+  .room-grid{grid-template-columns:minmax(0,1fr)}
+  .shop-item{padding:7px 9px}
+  .capsule-card{padding:20px}
+  .cap-meta small{font-size:10px}
+}
+@media (max-width:420px){
+  .room-head{flex-direction:column;gap:10px}
+  .coin-pill{align-self:flex-start}
+  .cap-item{padding:11px 12px}
+  .cap-env{width:34px;height:25px}
+  .cap-meta b{font-size:11.5px}
+}
