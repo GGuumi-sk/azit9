@@ -16,6 +16,21 @@
   function timeLabel(iso) { const d = new Date(iso); const h = d.getHours(); return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + pad(d.getMinutes()); }
   function pick(arr, seed = 0) { return arr[Math.abs(seed) % arr.length]; }
 
+  /* ---------- GA4 이벤트 ----------
+     화면·기능 흐름을 이벤트로 남긴다. 태그가 없거나 막혀도 앱은 그대로 돈다. */
+  const gaSent = {};
+  function ga(name, params) {
+    try {
+      if (typeof gtag !== 'function') return;
+      gtag('event', name, params || {});
+    } catch (e) { /* 측정 실패가 화면을 막지 않게 */ }
+  }
+  function gaOnce(key, name, params) {
+    if (gaSent[key]) return;
+    gaSent[key] = 1;
+    ga(name, params);
+  }
+
   const needed = () => ({
     v: 1, profile: null, attendance: [], stampsExtra: 0, points: 0,
     goals: [], works: [], notes: {}, hearts: [], chat: [], flips: [],
@@ -286,6 +301,7 @@
     drawCert();
     $('#certWrap').hidden = false;
     document.body.style.overflow = 'hidden';
+    ga('org_action', { action_type: 'cert_open' });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!$('#certWrap').hidden) drawCert(); });
     toast('인증 카드를 만들었어. PNG로 저장해둬.', 'spark');
   }
@@ -303,6 +319,7 @@
       a.download = 'azit9-crew-card-' + name + '.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 6000);
+      ga('org_action', { action_type: 'cert_download' });
       toast('이 기기에 PNG로 저장됐어.', 'spark');
     }, 'image/png');
   }
@@ -526,7 +543,11 @@
       '<button class="pick-card wide" data-type="bread"><span class="emo">🍞</span><span><b>따뜻한 빵</b><small>재료를 계량하고, 반죽을 치대고, 오븐 앞에서 기다리는 시간</small></span></button>' +
       '<button class="pick-card wide" data-type="drink"><span class="emo">☕</span><span><b>시그니처 음료</b><small>얼음을 넣고, 붓고, 흔들어서 한 잔 만드는 시간</small></span></button>' +
       '</div>';
-    $$('[data-type]', body).forEach((b) => b.onclick = () => { wiz.type = b.dataset.type; wiz.step = 1; renderWizard(); });
+    $$('[data-type]', body).forEach((b) => b.onclick = () => {
+      wiz.type = b.dataset.type; wiz.step = 1;
+      ga('workshop_start', { item_type: b.dataset.type });
+      renderWizard();
+    });
   }
 
   /* ---- bread 1: 계량 & 붓기 ---- */
@@ -1285,6 +1306,7 @@
     });
     save();
     wiz.done = true;
+    ga('workshop_complete', { item_type: wiz.type });
     reward(40, 1, '메뉴 완성 · +40P', 'whisk');
     confetti(34);
     renderMenu(); renderBadges(); renderWizard();
@@ -1523,6 +1545,7 @@
   }
 
   /* ---------- gallery ---------- */
+  let galleryIO = null;
   function renderGallery() {
     const grid = $('#galleryGrid');
     grid.innerHTML = AZIT.arts.map((a, i) => {
@@ -1552,6 +1575,20 @@
       reward(10, 0, '감상평을 남겼어 · +10P', 'heart');
       renderGallery(); renderBadges(); renderReport();
     });
+    watchArtViews(grid);
+  }
+  /* 작품이 화면에 실제로 머물렀을 때 한 번만 기록 */
+  function watchArtViews(grid) {
+    if (!('IntersectionObserver' in window)) return;
+    if (galleryIO) galleryIO.disconnect();
+    galleryIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const a = AZIT.arts.find((x) => x.id === en.target.dataset.art);
+        if (a) gaOnce('art:' + a.id, 'exhibition_art_view', { art_id: a.id, art_title: a.title });
+      });
+    }, { threshold: 0.3 });
+    $$('[data-art]', grid).forEach((el) => galleryIO.observe(el));
   }
 
   /* ---------- story lounge ---------- */
@@ -1563,6 +1600,7 @@
     $('#storyNovels').hidden = storyTab !== 'novel';
     renderWebtoon();
     renderNovels();
+    if (storyTab === 'webtoon' && AZIT.webtoon) gaOnce('story:' + AZIT.webtoon.id, 'story_open', { story_id: AZIT.webtoon.id, story_title: AZIT.webtoon.title, story_type: 'webtoon' });
   }
   function renderWebtoon() {
     const w = AZIT.webtoon;
@@ -1605,6 +1643,7 @@
   function openReader(id) {
     const n = AZIT.novels.find((x) => x.id === id);
     if (!n) return;
+    gaOnce('story:' + n.id, 'story_open', { story_id: n.id, story_title: n.title, story_type: 'novel' });
     readerId = id;
     document.body.style.overflow = 'hidden';
     $('#storyReader').hidden = false;
@@ -1778,6 +1817,7 @@
     if (chatBusy) return;
     const topic = talkTopic(id);
     if (!topic) return;
+    ga('coach_topic_select', { topic: id, topic_label: topicLabel(id) });
     const t = talkState();
     t.topic = id; t.path = []; t.deep = false; t.done = false;
     pushChat('me', topicLabel(id));
@@ -1836,6 +1876,7 @@
     }
     talkReply(opt.r, () => {
       t.done = true;
+      ga('coach_complete', { topic: topic ? topic.id : '' });
       save(); renderChat();
       if (opt.act === 'wave' || opt.act === 'flip') {
         switchMentorTab(opt.act, true);
@@ -2025,6 +2066,7 @@
     if (!text) { toast('한 줄이면 충분해.', 'leaf'); ta.focus(); return; }
     state.diary.unshift({ id: uid(), text: text, comment: diaryComment(text), at: new Date().toISOString() });
     save(); ta.value = '';
+    ga('diary_save', {});
     reward(10, 0, '오늘을 남겼어 · +10P', 'leaf');
     renderDiary(); renderBadges(); renderReport();
     toast('크루가 방금 답장을 남겼어.', 'chat');
@@ -2161,6 +2203,7 @@
   }
   function openPrint(doPrint) {
     saveReportMeta();
+    ga('org_action', { action_type: doPrint ? 'report_print' : 'report_preview' });
     $('#printPaper').innerHTML = printReportHTML();
     $('#printWrap').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -2401,6 +2444,7 @@
     state.room.owned.push(id);
     state.room.placed.push(id);
     save(); renderRoom();
+    ga('room_item_place', { item_name: it.name, action: 'buy' });
     confetti(14);
     toast('“' + it.name + '”, 샀어. 바로 방에 놓았어.', 'star');
   }
@@ -2412,6 +2456,7 @@
     if (i >= 0) { state.room.placed.splice(i, 1); toast('“' + (it ? it.name : '소품') + '”을 잠깐 치웠어.', 'star'); }
     else { state.room.placed.push(id); toast('“' + (it ? it.name : '소품') + '”을 다시 놓았어.', 'star'); }
     save(); renderRoom();
+    if (i < 0) ga('room_item_place', { item_name: it ? it.name : '', action: 'place' });
   }
   function grantRoomSeed() {
     ensureRoom();
@@ -2499,6 +2544,7 @@
     if (node) { node.classList.add('is-new'); node.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     const msg = $('#capsuleMsg');
     if (msg) { msg.textContent = '봉인 완료 · ' + capDayText(unlockAt) + '에 열려. 그날 다시 와줘.'; msg.classList.add('good'); }
+    ga('capsule_lock', { days: capDays });
     confetti(20);
     grantCoins(3);
     toast(capDays + '일 뒤 봉투에 봉인했어 · +3코인', 'lock');
@@ -2520,6 +2566,7 @@
     }
     c.openedAt = new Date().toISOString();
     save();
+    ga('capsule_open', { days: c.days });
     const stamp = capDayText(new Date(c.openedAt).getTime());
     if (el) {
       el.classList.remove('is-ready', 'is-locked');
@@ -2558,6 +2605,7 @@
     if (name === 'me') { renderGoals(); renderBadges(); renderLetters(); renderLabels(); renderDiary(); renderPlaylist(); renderReport(); renderCapsules(); }
     if (name === 'home') { renderMember(); renderStampBoard(); renderGoals(); renderFortune(); renderRoom(); }
     if (name === 'me') { renderCrew(); }
+    ga('view_open', { view_name: name });
   }
 
   /* ---------- onboarding ---------- */
@@ -2640,16 +2688,20 @@
     $('#crewCodeSave').onclick = () => {
       const v = $('#crewCodeInput').value.trim().slice(0, 20);
       state.profile.crewCode = v; save(); renderCrew(); renderMember();
+      ga('org_action', { action_type: 'crew_code_save' });
       toast(v ? '크루 코드를 저장했어.' : '크루 코드를 비웠어. 언제든 다시 넣을 수 있어.', 'user');
     };
     $('#reportPreview').onclick = () => openPrint(false);
     $('#reportPrint').onclick = () => openPrint(true);
     $('#reportOrg').oninput = saveReportMeta; $('#reportMemo').oninput = saveReportMeta;
     $('#printClose').onclick = closePrint;
-    $('#printNow').onclick = () => window.print();
+    $('#printNow').onclick = () => { ga('org_action', { action_type: 'report_print' }); window.print(); };
     $('#certClose').onclick = closeCert;
     $('#certDownload').onclick = downloadCert;
     $('#certWrap').onclick = (e) => { if (e.target.id === 'certWrap') closeCert(); };
+    $$('[data-support]').forEach((a) => a.addEventListener('click', () => {
+      ga('support_link_click', { target: a.dataset.support });
+    }));
 
     $('#heroStampBtn').onclick = stampToday;
     $('#stampBtn').onclick = stampToday;
@@ -2757,6 +2809,7 @@
       setTimeout(() => {
         st.hidden = true;
         lab.next = true;
+        ga('label_peel', { label_type: AZIT.labels.includes(lab.old) ? 'preset' : 'custom' });
         $('#labelNext').hidden = false;
         $('#labelHint').textContent = '이제 네가 고른 이름표를 달아줘.';
         renderLabels();
