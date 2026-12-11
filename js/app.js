@@ -38,7 +38,7 @@
     breaths: [], groundings: [], letters: [], labels: [], diary: [], music: [], storyLikes: [], storyNotes: {},
     days: {}, fortune: null, reportMeta: { org: '', memo: '' },
     games: { wait: { plays: 0, wins: 0, best: 0 }, focus: { plays: 0, bestAcc: 0, bestScore: 0 } },
-    coins: 0, room: { owned: [], placed: [], seeded: false }, capsules: []
+    coins: 0, room: { owned: [], placed: [], seeded: false }, capsules: [], nickAskCount: 0
   });
 
   let state;
@@ -50,6 +50,13 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage may be full */ }
   }
+
+  /* 이름 없이도 들어올 수 있게 — 첫 방문은 '손님 크루'로 시작한다 */
+  function guestProfile() {
+    return { nick: '', role: 'maker', tags: [], crewCode: '', joinedAt: new Date().toISOString(), no: String(Math.floor(Math.random() * 900) + 100), guest: true };
+  }
+  function isGuest() { return !state.profile || !state.profile.nick; }
+  function nickOf() { return (state.profile && state.profile.nick) || '크루'; }
 
   /* 아지트 코인 — 활동할 때마다 포인트와 함께 쌓인다 */
   function coinFor(pts) { return Math.max(1, Math.round(pts / 3)); }
@@ -135,12 +142,13 @@
     if ($('#sideCoins')) $('#sideCoins').textContent = state.coins || 0;
     if ($('#coinBalance')) $('#coinBalance').textContent = state.coins || 0;
     if (state.profile) {
-      const initial = state.profile.nick.slice(0, 1);
+      const initial = nickOf().slice(0, 1);
       $('#avatarInitial').textContent = initial;
       $('#meAvatar').textContent = initial;
-      $('#meName').textContent = state.profile.nick;
+      $('#meName').textContent = nickOf();
     }
     renderRank();
+    renderHook();
   }
 
   function roleOf(id) { return AZIT.roles.find((r) => r.id === id) || AZIT.roles[0]; }
@@ -156,10 +164,35 @@
   }
   function renderMember() {
     if (!state.profile) return;
-    $('#memberCard').innerHTML = memberCardHTML(state.profile);
-    $('#memberSince').textContent = 'SINCE ' + (state.profile.joinedAt || '').slice(0, 7).replace('-', '.');
-    $('#meLine').textContent = '“‘' + roleOf(state.profile.role).line + '’로 살아보는 중.”';
+    const box = $('#memberCard');
+    if (box) {
+      box.innerHTML = isGuest()
+        ? '<div class="member-empty"><p class="eyebrow">CREW CARD</p><b>아직 이름표가 없어</b><p>이름만 정하면 네 크루 카드가 생겨.<br>지금은 그냥 둘러봐도 돼.</p><button class="btn btn-primary" id="makeCardBtn">크루 카드 만들기 <svg><use href="#i-arrow"/></svg></button></div>'
+        : memberCardHTML(state.profile);
+      const mk = $('#makeCardBtn');
+      if (mk) mk.onclick = openOnb;
+    }
+    const since = $('#memberSince');
+    if (since) since.textContent = isGuest() ? 'GUEST CREW' : 'SINCE ' + (state.profile.joinedAt || '').slice(0, 7).replace('-', '.');
+    const line = $('#meLine');
+    if (line) line.textContent = '“‘' + roleOf(state.profile.role).line + '’로 살아보는 중.”';
     renderCounters();
+  }
+
+  /* 첫 화면 맨 위 훅 문구 — 코인 상황에 맞춰 한 줄만 */
+  function renderHook() {
+    const tl = $('#todayLine');
+    if (tl) tl.textContent = dayLabel(dkey()) + ' · CREW ONLY';
+    const sub = $('#heroSub');
+    if (!sub) return;
+    const h = new Date().getHours();
+    const greet = h < 5 ? '아직 깨어 있었네' : h < 11 ? '좋은 아침이야' : h < 17 ? '오후도 잘 지나가고 있지' : h < 22 ? '오늘도 수고 많았어' : '늦은 밤에도 와줬네';
+    const coins = state.coins || 0;
+    const cheap = Math.min.apply(null, AZIT.roomItems.map((i) => i.price));
+    const line = coins >= cheap
+      ? '아지트 코인 ' + coins + '개. 소품 하나 고르면 바로 방에 놓여.'
+      : '아지트 코인 ' + coins + '개. 출석하거나 하나 만들면 금방 쌓여.';
+    sub.textContent = greet + (isGuest() ? '. ' : ', ' + nickOf() + '. ') + line;
   }
 
   /* ---------- daily card ---------- */
@@ -233,7 +266,7 @@
   }
   function drawCert() {
     const c = $('#certCanvas'), ctx = c.getContext('2d'), W = 1080;
-    const p = state.profile || { nick: '크루', no: '000', crewCode: '' };
+    const p = Object.assign({ role: 'maker', no: '000', crewCode: '' }, state.profile || {}, { nick: nickOf() });
     const role = roleOf(p.role);
     ctx.clearRect(0, 0, W, W);
     ctx.fillStyle = '#14100D'; ctx.fillRect(0, 0, W, W);
@@ -314,7 +347,7 @@
     c.toBlob(function (blob) {
       if (!blob) { toast('이미지를 만들지 못했어. 다시 해볼래?', 'spark'); return; }
       const a = document.createElement('a');
-      const name = (state.profile ? state.profile.nick : 'crew').replace(/[^\w가-힣-]/g, '');
+      const name = nickOf().replace(/[^\w가-힣-]/g, '') || 'crew';
       a.href = URL.createObjectURL(blob);
       a.download = 'azit9-crew-card-' + name + '.png';
       document.body.appendChild(a); a.click(); a.remove();
@@ -344,8 +377,11 @@
     const stamped = state.attendance.includes(dkey());
     $('#stampBtn').disabled = stamped;
     $('#stampBtn').innerHTML = stamped ? '<svg><use href="#i-check"/></svg> 오늘 도장 완료' : '<svg><use href="#i-stamp"/></svg> 오늘 도장 찍기';
-    $('#heroStampBtn').disabled = stamped;
-    $('#heroStampBtn').innerHTML = stamped ? '<svg><use href="#i-check"/></svg> 오늘 도장 완료' : '<svg><use href="#i-stamp"/></svg> 오늘의 도장 찍기';
+    const hero = $('#heroStampBtn');
+    if (hero) {
+      hero.disabled = stamped;
+      hero.innerHTML = stamped ? '<svg><use href="#i-check"/></svg> 오늘 도장 완료' : '<svg><use href="#i-stamp"/></svg> 오늘의 도장 찍기';
+    }
   }
 
   function stampToday() {
@@ -354,8 +390,7 @@
     state.attendance.push(k);
     gain(30);
     save(); renderCounters(); renderStampBoard(k);
-    const p = state.profile || { nick: '크루' };
-    const msg = pick(AZIT.stampsPraise, state.attendance.length).replace(/\{n\}/g, esc(p.nick));
+    const msg = pick(AZIT.stampsPraise, state.attendance.length).replace(/\{n\}/g, esc(nickOf()));
     $('#attendMsg').textContent = msg;
     $('#attendMsg').classList.add('good');
     confetti(20);
@@ -1301,7 +1336,7 @@
     if (!wiz.name.trim()) return;
     state.works.unshift({
       id: uid(), type: wiz.type, base: wiz.base, ing: wiz.ing, topping: wiz.topping, plating: wiz.plating || 0,
-      name: wiz.name.trim(), at: new Date().toISOString(), by: state.profile ? state.profile.nick : '크루',
+      name: wiz.name.trim(), at: new Date().toISOString(), by: nickOf(),
       shape: wiz.shape, decos: wiz.decos.slice(0, 28), knead: wiz.knead, shake: wiz.shake
     });
     save();
@@ -1310,6 +1345,7 @@
     reward(40, 1, '메뉴 완성 · +40P', 'whisk');
     confetti(34);
     renderMenu(); renderBadges(); renderWizard();
+    maybeAskNick('workshop');
   }
   function stopWizLoops() {
     if (kneadEng) { kneadEng.stop = true; if (kneadEng.raf) cancelAnimationFrame(kneadEng.raf); kneadEng = null; }
@@ -2054,7 +2090,7 @@
     $('#diaryList').innerHTML = state.diary.length ? state.diary.slice(0, 8).map((d) => '<div class="diary-entry"><div class="d-date">' + dayLabel(d.at.slice(0, 10)) + ' · ' + timeLabel(d.at) + '</div><p>' + esc(d.text) + '</p><div class="comment"><b>크루</b>' + esc(d.comment) + '</div></div>').join('') : '<p class="empty">아직 오늘의 일기가 없어. 한 줄이면 충분해.</p>';
   }
   function diaryComment(text) {
-    const n = state.profile ? state.profile.nick : '너';
+    const n = nickOf();
     let tone = 'neutral';
     if (/힘들|슬프|우울|무서|짜증|외롭|지치|아프|불안|눈물/.test(text)) tone = 'hard';
     else if (/좋|행복|웃|즐|신나|기뻐|감사|따뜻|성공|해냈/.test(text)) tone = 'good';
@@ -2148,7 +2184,7 @@
       dots + labels + (seg.length ? '' : '<text x="' + (w / 2) + '" y="' + (h / 2) + '" text-anchor="middle" font-size="9" fill="#8A7A66">아직 기록이 없어</text>') + '</svg>';
   }
   function printReportHTML() {
-    const p = state.profile || { nick: '크루', no: '000', crewCode: '' };
+    const p = Object.assign({ role: 'maker', no: '000', crewCode: '' }, state.profile || {}, { nick: nickOf() });
     const role = roleOf(p.role);
     const week = last7();
     const attTotal = state.attendance.length;
@@ -2447,6 +2483,7 @@
     ga('room_item_place', { item_name: it.name, action: 'buy' });
     confetti(14);
     toast('“' + it.name + '”, 샀어. 바로 방에 놓았어.', 'star');
+    maybeAskNick('room');
   }
   function togglePlaced(id) {
     ensureRoom();
@@ -2457,6 +2494,7 @@
     else { state.room.placed.push(id); toast('“' + (it ? it.name : '소품') + '”을 다시 놓았어.', 'star'); }
     save(); renderRoom();
     if (i < 0) ga('room_item_place', { item_name: it ? it.name : '', action: 'place' });
+    if (i < 0) maybeAskNick('room');
   }
   function grantRoomSeed() {
     ensureRoom();
@@ -2603,12 +2641,126 @@
     if (name === 'story') renderStory();
     if (name === 'mentor') { renderChat(); renderFlip(); }
     if (name === 'me') { renderGoals(); renderBadges(); renderLetters(); renderLabels(); renderDiary(); renderPlaylist(); renderReport(); renderCapsules(); }
-    if (name === 'home') { renderMember(); renderStampBoard(); renderGoals(); renderFortune(); renderRoom(); }
+    if (name === 'home') { renderMember(); renderStampBoard(); renderGoals(); renderFortune(); renderRoom(); renderHook(); }
     if (name === 'me') { renderCrew(); }
     ga('view_open', { view_name: name });
   }
 
-  /* ---------- onboarding ---------- */
+  /* ---------- 바로 가기 · 딥링크 (?go=room|workshop|story|labels) ---------- */
+  const HOOK_TARGETS = ['room', 'workshop', 'story', 'labels'];
+  function scrollToEl(el, pad) {
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.pageYOffset - (pad == null ? 76 : pad);
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+  function flashCard(el) {
+    if (!el) return;
+    el.classList.remove('is-flash');
+    void el.offsetWidth;
+    el.classList.add('is-flash');
+    setTimeout(() => el.classList.remove('is-flash'), 1800);
+  }
+  function focusRoom() {
+    const card = $('#roomCard');
+    if (!card) return;
+    renderRoom();
+    requestAnimationFrame(() => { scrollToEl(card, 72); flashCard(card); });
+  }
+  function focusLabels() {
+    const card = $('#view-me .label-card');
+    if (!card) return;
+    renderLabels();
+    requestAnimationFrame(() => { scrollToEl(card, 72); flashCard(card); });
+  }
+  /* 홍보용 떡밥: 설명 없이 바로 반죽 치대기로 */
+  function startQuickBake() {
+    wiz = newWiz();
+    wiz.type = 'bread'; wiz.base = 'milk'; wiz.ing = 'choco';
+    BREAD_POURS.forEach((p) => { wiz.pours[p.id] = p.max; });
+    wiz.weight = breadWeight();
+    wiz.step = 2;
+    ga('workshop_start', { item_type: 'bread' });
+    renderWizard();
+    const box = $('#wizard');
+    if (box) requestAnimationFrame(() => scrollToEl(box, 72));
+  }
+  function openTarget(target, opts) {
+    const t = String(target || '').toLowerCase();
+    if (!HOOK_TARGETS.includes(t)) { showView('home'); return; }
+    if (t === 'room') { showView('home'); focusRoom(); }
+    else if (t === 'workshop') { showView('workshop'); startQuickBake(); }
+    else if (t === 'story') { storyTab = 'novel'; showView('story'); }
+    else if (t === 'labels') { showView('me'); switchMe('keepsake'); focusLabels(); }
+    ga('deep_link_open', { target: t, source: (opts && opts.source) || 'link' });
+  }
+
+  /* ---------- 이름표(닉네임) — 첫 체험을 마친 뒤에 가볍게 ---------- */
+  let nickTimer = null;
+  let lastMake = '';
+  function isNickOpen() { const w = $('#nickPrompt'); return !!w && !w.hidden; }
+  function closeNick() {
+    const w = $('#nickPrompt');
+    if (w) w.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function openNick() {
+    const w = $('#nickPrompt');
+    if (!w || !isGuest() || isNickOpen()) return;
+    state.nickAskCount = (state.nickAskCount || 0) + 1;
+    save();
+    const chips = $('#nickChips');
+    if (chips) {
+      chips.innerHTML = AZIT.nickIdeas.map((n) => '<button type="button" class="chip" data-nickchip="' + esc(n) + '">' + esc(n) + '</button>').join('');
+      $$('#nickChips [data-nickchip]').forEach((b) => b.onclick = () => {
+        $('#nickInput').value = b.dataset.nickchip;
+        $('#nickErr').hidden = true;
+        $('#nickInput').focus();
+      });
+    }
+    $('#nickInput').value = '';
+    $('#nickErr').hidden = true;
+    w.hidden = false;
+    document.body.style.overflow = 'hidden';
+    ga('nick_prompt_show', { after: lastMake || 'first' });
+    setTimeout(() => {
+      const i = $('#nickInput');
+      if (i && !w.hidden) { try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
+    }, 140);
+  }
+  function saveNick() {
+    const v = ($('#nickInput').value || '').trim().slice(0, 12);
+    if (!v) { $('#nickErr').hidden = false; $('#nickInput').focus(); return; }
+    state.profile = state.profile || guestProfile();
+    state.profile.nick = v;
+    state.profile.guest = false;
+    if (!state.profile.joinedAt) state.profile.joinedAt = new Date().toISOString();
+    if (!state.profile.no) state.profile.no = String(Math.floor(Math.random() * 900) + 100);
+    save();
+    closeNick();
+    refreshIdentity();
+    ga('nick_save', { from: lastMake || 'first' });
+    confetti(22);
+    toast('이제 ' + v + '. 방금 만든 것도 네 이름으로 남아 있어.', 'spark');
+  }
+  function skipNick() {
+    if (!isNickOpen()) return;
+    closeNick();
+    toast('안 정해도 괜찮아. 지금 만든 건 그대로 남아 있어.', 'spark');
+  }
+  function maybeAskNick(after) {
+    lastMake = after || '';
+    if (!isGuest() || isNickOpen()) return;
+    if ((state.nickAskCount || 0) >= 2) return;
+    clearTimeout(nickTimer);
+    nickTimer = setTimeout(() => {
+      if (isGuest() && !isNickOpen() && !document.hidden) openNick();
+    }, 800);
+  }
+  function refreshIdentity() {
+    renderCounters(); renderMember(); renderCrew(); renderHook();
+  }
+
+  /* ---------- onboarding (이제 선택: 크루 카드 만들기) ---------- */
   let onbStep = 0;
   let onbData = { nick: '', role: '', tags: [], crewCode: '' };
   function showOnbStep(n) {
@@ -2655,19 +2807,33 @@
     $$('[data-onb-back]').forEach((b) => b.onclick = () => showOnbStep(Math.max(0, onbStep - 1)));
     $('#onbEnter').onclick = () => {
       state.profile = issuedProfile || { nick: onbData.nick, role: onbData.role || 'maker', tags: onbData.tags, crewCode: onbData.crewCode, joinedAt: new Date().toISOString(), no: String(Math.floor(Math.random() * 900) + 100) };
+      state.profile.guest = false;
       save();
       $('#onboarding').hidden = true;
       $('#app').hidden = false;
-      buildApp();
+      document.body.style.overflow = '';
+      if (!appBuilt) buildApp(); else refreshIdentity();
       showView('home');
       confetti(40);
-      setTimeout(() => toast('어서 와, ' + esc(state.profile.nick) + '. 여기가 네 자리야.', 'spark'), 400);
+      setTimeout(() => toast('어서 와, ' + esc(nickOf()) + '. 여기가 네 자리야.', 'spark'), 400);
     };
     showOnbStep(0);
   }
+  function openOnb() {
+    closeNick();
+    const onb = $('#onboarding');
+    if (!onb) return;
+    onb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    buildOnb();
+    ga('crew_card_open', {});
+  }
 
   /* ---------- wiring ---------- */
+  let appBuilt = false;
   function buildApp() {
+    const first = !appBuilt;
+    appBuilt = true;
     renderMember(); renderCounters(); renderStampBoard(); renderGoals(); renderBadges(); renderFortune(); renderCrew();
     renderMenu(); renderWaitStats(); renderGallery(); renderChat(); renderFlip(); renderLetters(); renderLabels(); renderDiary(); renderPlaylist(); renderReport();
     const roomSeeded = grantRoomSeed();
@@ -2702,8 +2868,14 @@
     $$('[data-support]').forEach((a) => a.addEventListener('click', () => {
       ga('support_link_click', { target: a.dataset.support });
     }));
+    if (first) {
+      // 마운트 후 한 번만 붙이는 리스너
+      $('#nickSave').onclick = saveNick;
+      $('#nickSkip').onclick = skipNick;
+      $('#nickPrompt').onclick = (e) => { if (e.target.id === 'nickPrompt') skipNick(); };
+      $('#nickInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNick(); } };
+    }
 
-    $('#heroStampBtn').onclick = stampToday;
     $('#stampBtn').onclick = stampToday;
     $('#stampRange').onclick = (e) => {
       const b = e.target.closest('button[data-range]'); if (!b) return;
@@ -2714,7 +2886,12 @@
     $$('[data-nav]').forEach((b) => b.onclick = () => showView(b.dataset.nav));
     $$('[data-go]').forEach((b) => b.onclick = () => showView(b.dataset.go));
     $('#avatarBtn').onclick = () => showView('me');
-    $('#editCardBtn').onclick = () => { showView('me'); switchMe('identity'); };
+    $('#editCardBtn').onclick = () => { if (isGuest()) { openOnb(); return; } showView('me'); switchMe('identity'); };
+    $$('[data-hook]').forEach((b) => b.onclick = () => {
+      const t = b.dataset.hook;
+      ga('hook_click', { target: t, where: b.id === 'hookMain' ? 'hero' : 'chip' });
+      openTarget(t, { source: 'hook' });
+    });
 
     $('#homeGoalForm').onsubmit = (e) => { e.preventDefault(); addGoal($('#homeGoalInput').value); $('#homeGoalInput').value = ''; };
     $('#meGoalForm').onsubmit = (e) => { e.preventDefault(); addGoal($('#meGoalInput').value); $('#meGoalInput').value = ''; };
@@ -2837,6 +3014,7 @@
       renderLabels(); renderBadges();
       $('#labelMsg').textContent = comment;
       toast('꼬리표를 떼고, 네 이름을 달았어.', 'spark');
+      maybeAskNick('labels');
     };
     $('#diarySave').onclick = saveDiary;
     $('#musicAdd').onclick = addMusic;
@@ -2850,19 +3028,16 @@
     $('#sheet').onclick = (e) => { if (e.target.id === 'sheet') closeSheet(); };
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!$('#storyReader').hidden) closeReader();
+      if (!$('#nickPrompt').hidden) skipNick();
+      else if (!$('#storyReader').hidden) closeReader();
       else if (!$('#sheet').hidden) closeSheet();
       else if (!$('#certWrap').hidden) closeCert();
       else if (!$('#printWrap').hidden) closePrint();
     });
 
     // greeting
-    const h = new Date().getHours();
-    const p = state.profile;
-    const greet = h < 5 ? '아직 깨어 있었네' : h < 11 ? '좋은 아침이야' : h < 17 ? '오후도 잘 지나가고 있지' : h < 22 ? '오늘도 수고 많았어' : '늦은 밤에도 와줬네';
-    $('#heroSub').textContent = greet + ', ' + p.nick + '. 여기선 네가 만들고 싶은 대로 해봐. 오늘은 그냥 앉아 있어도 돼.';
-    $('#todayLine').textContent = dayLabel(dkey()) + ' · CREW ONLY';
-    if (roomSeeded) setTimeout(() => toast('아지트 살림 코인 60개를 챙겨뒀어. 방에 소품을 놓아봐.', 'star'), 1200);
+    renderHook();
+    if (roomSeeded && !isGuest()) setTimeout(() => toast('아지트 살림 코인 60개를 챙겨뒀어. 방에 소품을 놓아봐.', 'star'), 1200);
   }
 
   function switchMe(tab) {
@@ -2874,18 +3049,19 @@
   }
 
   /* ---------- boot ---------- */
+  function applyEntry() {
+    let go = '';
+    try { go = (new URLSearchParams(location.search).get('go') || '').trim(); } catch (e) { go = ''; }
+    if (HOOK_TARGETS.includes(go.toLowerCase())) { openTarget(go, { source: 'url' }); return; }
+    const hash = location.hash.replace('#', '');
+    showView(views.includes(hash) ? hash : 'home');
+  }
   function boot() {
-    if (state.profile) {
-      $('#onboarding').hidden = true;
-      $('#app').hidden = false;
-      buildApp();
-      const hash = location.hash.replace('#', '');
-      showView(views.includes(hash) ? hash : 'home');
-    } else {
-      $('#onboarding').hidden = false;
-      $('#app').hidden = true;
-      buildOnb();
-    }
+    if (!state.profile) { state.profile = guestProfile(); save(); }
+    $('#onboarding').hidden = true;
+    $('#app').hidden = false;
+    buildApp();
+    applyEntry();
   }
   window.addEventListener('hashchange', () => {
     const h = location.hash.replace('#', '');

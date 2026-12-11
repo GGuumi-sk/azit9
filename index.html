@@ -154,21 +154,50 @@
   <main class="main" id="main">
     <!-- HOME -->
     <section class="view" id="view-home">
-      <div class="hero">
-        <div class="hero-copy">
+      <section class="hook" id="hook" aria-labelledby="hookTitle">
+        <div class="hook-copy">
           <p class="eyebrow" id="todayLine">CREW ONLY · SEOUL</p>
-          <h1 class="hero-title serif">오늘도 <span class="hl">너의 자리</span>가<br>비어 있었어.</h1>
-          <p class="hero-sub" id="heroSub">여기선 네가 만들고 싶은 대로 해봐. 오늘은 그냥 앉아 있어도 돼.</p>
-          <div class="hero-actions">
-            <button class="btn btn-primary" id="heroStampBtn"><svg><use href="#i-stamp"/></svg> 오늘의 도장 찍기</button>
-            <button class="btn btn-ghost" data-go="workshop">공방 들르기 <svg><use href="#i-arrow"/></svg></button>
+          <h1 class="hook-title serif" id="hookTitle">네 비밀 방,<br><span class="hl">지금 꾸며볼래?</span></h1>
+          <p class="hook-sub" id="heroSub">아지트 코인 60개가 이미 준비돼 있어. 마음에 드는 소품 하나만 골라봐.</p>
+          <div class="hook-actions">
+            <button class="btn btn-primary btn-lg" id="hookMain" data-hook="room"><svg><use href="#i-wardrobe"/></svg> 방 꾸미기 시작</button>
+            <button class="btn btn-ghost" data-hook="workshop">1분 손맛 베이킹 <svg><use href="#i-arrow"/></svg></button>
           </div>
+          <p class="hook-note">가입 없이 지금 바로 · 늦게 와도 괜찮아</p>
         </div>
-        <div class="hero-mark" aria-hidden="true">
+        <div class="hook-mark" aria-hidden="true">
           <div class="disc"><span>9</span><small>AZIT</small></div>
           <p>OPEN<br>ALL NIGHT</p>
         </div>
+      </section>
+
+      <div class="hook-chips" role="group" aria-label="바로 가기">
+        <button class="hook-chip" data-hook="workshop"><span aria-hidden="true">🥖</span><b>1분 손맛 베이킹</b><small>반죽 치대고 굽기</small></button>
+        <button class="hook-chip" data-hook="story"><span aria-hidden="true">📱</span><b>단톡방 웹소설</b><small>「전송 3초 전」</small></button>
+        <button class="hook-chip" data-hook="labels"><span aria-hidden="true">🏷️</span><b>꼬리표 떼기</b><small>남이 붙인 이름 지우기</small></button>
       </div>
+
+      <section class="card room-card" id="roomCard" aria-label="내 아지트 방 꾸미기">
+        <div class="room-head">
+          <div>
+            <p class="eyebrow">MY AZIT · ROOM 09</p>
+            <h2 class="card-title serif">내 아지트 방</h2>
+            <p class="game-desc">여기서 만든 것들이 코인으로 쌓여. 코인으로 소품을 사서 네 방에 하나씩 놓아봐.</p>
+          </div>
+          <div class="coin-pill" title="아지트 코인"><svg><use href="#i-star"/></svg><b id="coinBalance">0</b><span>코인</span></div>
+        </div>
+        <div class="room-grid">
+          <div class="room-stage-wrap">
+            <div class="room-stage" id="roomStage" role="img" aria-label="내 아지트 방"></div>
+            <p class="room-caption" id="roomCaption">아직 텅 빈 방이야. 아래 상점에서 첫 소품을 골라봐.</p>
+          </div>
+          <div class="room-shop">
+            <div class="room-shop-head"><b>아지트 샵</b><span id="ownCount">0 / 10</span></div>
+            <div class="shop-list" id="shopList"></div>
+            <p class="room-shop-foot">산 소품은 언제든 빼고 다시 놓을 수 있어.</p>
+          </div>
+        </div>
+      </section>
 
       <article class="today-card" id="todayCard">
         <div class="tc-seal" aria-hidden="true"><svg><use href="#i-spark"/></svg></div>
@@ -209,28 +238,6 @@
           </div>
         </article>
       </div>
-
-      <section class="card room-card" id="roomCard" aria-label="내 아지트 방 꾸미기">
-        <div class="room-head">
-          <div>
-            <p class="eyebrow">MY AZIT · ROOM 09</p>
-            <h2 class="card-title serif">내 아지트 방</h2>
-            <p class="game-desc">여기서 만든 것들이 코인으로 쌓여. 코인으로 소품을 사서 네 방에 하나씩 놓아봐.</p>
-          </div>
-          <div class="coin-pill" title="아지트 코인"><svg><use href="#i-star"/></svg><b id="coinBalance">0</b><span>코인</span></div>
-        </div>
-        <div class="room-grid">
-          <div class="room-stage-wrap">
-            <div class="room-stage" id="roomStage" role="img" aria-label="내 아지트 방"></div>
-            <p class="room-caption" id="roomCaption">아직 텅 빈 방이야. 아래 상점에서 첫 소품을 골라봐.</p>
-          </div>
-          <div class="room-shop">
-            <div class="room-shop-head"><b>아지트 샵</b><span id="ownCount">0 / 10</span></div>
-            <div class="shop-list" id="shopList"></div>
-            <p class="room-shop-foot">산 소품은 언제든 빼고 다시 놓을 수 있어.</p>
-          </div>
-        </div>
-      </section>
 
       <div class="quick-grid">
         <button class="quick" data-go="workshop"><span class="quick-ico"><svg><use href="#i-whisk"/></svg></span><span><b>성취감 공방</b><small>빵과 시그니처 음료 만들기</small></span><svg class="quick-arrow"><use href="#i-arrow"/></svg></button>
@@ -750,6 +757,24 @@
     <div class="cert-head"><div><p class="eyebrow">CREW ACTIVITY</p><b>크루 활동 인증 카드</b></div><button class="icon-btn" id="certClose" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div>
     <canvas id="certCanvas" width="1080" height="1080"></canvas>
     <div class="cert-foot"><p>1080 × 1080 PNG로 저장돼. 현장에서 보여주거나 보관용으로 써.</p><button class="btn btn-primary" id="certDownload"><svg><use href="#i-spark"/></svg> PNG로 저장</button></div>
+  </div>
+</div>
+
+<div class="nick-wrap" id="nickPrompt" hidden>
+  <div class="nick-card" role="dialog" aria-modal="true" aria-labelledby="nickTitle">
+    <p class="eyebrow">SAVE YOUR ROOM</p>
+    <h2 class="serif" id="nickTitle">방금 만든 거,<br>이름표 붙여둘까?</h2>
+    <p class="nick-sub">크루들이 널 뭐라고 부를지 정해줘. 본명 아니어도 돼.</p>
+    <label class="field"><span class="field-label">내 닉네임</span>
+      <input type="text" id="nickInput" maxlength="12" placeholder="예: 모카, 윤슬, 단추" autocomplete="off">
+    </label>
+    <div class="chips" id="nickChips"></div>
+    <p class="onb-error" id="nickErr" hidden>한 글자만 적어줘.</p>
+    <div class="nick-actions">
+      <button class="btn btn-ghost" id="nickSkip">나중에</button>
+      <button class="btn btn-primary" id="nickSave">이 이름으로 저장</button>
+    </div>
+    <p class="nick-note">안 정해도 지금 만든 건 이 기기에 그대로 남아 있어.</p>
   </div>
 </div>
 
