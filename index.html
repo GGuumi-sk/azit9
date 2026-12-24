@@ -14,6 +14,13 @@
 <title>AZIT 9 — 비밀 크루 아지트</title>
 <meta name="description" content="오늘도 너의 자리가 비어 있었어. 만들고, 쉬고, 다시 이어가는 비밀 크루 아지트 AZIT 9.">
 <meta name="theme-color" content="#14100D">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AZIT 9">
 <meta property="og:title" content="AZIT 9 — 비밀 크루 아지트">
 <meta property="og:description" content="여기선 네가 만들고 싶은 대로 해봐. 오늘은 그냥 앉아 있어도 돼.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,6 +183,27 @@
         <button class="hook-chip" data-hook="story"><span aria-hidden="true">📱</span><b>단톡방 웹소설</b><small>「전송 3초 전」</small></button>
         <button class="hook-chip" data-hook="labels"><span aria-hidden="true">🏷️</span><b>꼬리표 떼기</b><small>남이 붙인 이름 지우기</small></button>
       </div>
+
+      <!-- 홈 화면에 추가 안내 (앱 모드로 열려 있거나 오늘/다시 보지 않기를 고르면 숨김) -->
+      <section class="ahb" id="ahbBanner" aria-label="홈 화면에 추가 안내" hidden>
+        <div class="ahb-top">
+          <span class="ahb-ico" aria-hidden="true"><img src="icons/apple-touch-icon.png" alt="" width="42" height="42"></span>
+          <div class="ahb-txt">
+            <b id="ahbTitle">AZIT 9을 홈 화면에 둘래?</b>
+            <small id="ahbSub">주소 없이 한 번에 열려</small>
+          </div>
+          <button class="ahb-x" id="ahbClose" type="button" aria-label="오늘은 안 볼게요" title="오늘은 안 볼게요">✕</button>
+        </div>
+        <div class="ahb-steps" id="ahbSteps"></div>
+        <div class="ahb-actions">
+          <button class="ahb-go" id="ahbGo" type="button" hidden>홈 화면에 추가</button>
+          <div class="ahb-dismiss">
+            <button type="button" id="ahbToday">오늘은 그만 보기</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" id="ahbNever">다시 보지 않기</button>
+          </div>
+        </div>
+      </section>
 
       <section class="card room-card" id="roomCard" aria-label="내 아지트 방 꾸미기">
         <div class="room-head">
@@ -786,5 +814,6 @@
 <script src="js/data.js"></script>
 <script src="js/coach.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pwa-home.js"></script>
 </body>
 </html>
