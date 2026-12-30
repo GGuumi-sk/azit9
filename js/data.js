@@ -204,7 +204,15 @@ const AZIT = {
     { id: 'art', name: '전시관 단골', icon: 'frame', need: s => Object.keys(s.notes).length >= 3 },
     { id: 'story', name: '이야기 손님', icon: 'book', need: s => Object.keys(s.storyNotes || {}).length >= 1 },
     { id: 'room3', name: '내 방의 주인', icon: 'star', need: s => (s.room && s.room.owned ? s.room.owned.length : 0) >= 3 },
-    { id: 'capsule1', name: '미래의 나에게', icon: 'clock', need: s => (s.capsules || []).length >= 1 }
+    { id: 'capsule1', name: '미래의 나에게', icon: 'clock', need: s => (s.capsules || []).length >= 1 },
+    { id: 'bolt', name: '첫 생존', icon: 'bolt', need: s => !!(s.life && Object.keys(s.life.survival || {}).some(k => ((s.life.survival[k] || {}).ends || []).length >= 1)) },
+    { id: 'rewind', name: '되감기 장인', icon: 'rewind', need: s => !!(s.life && Object.keys(s.life.survival || {}).some(k => (s.life.survival[k] || {}).compared)) },
+    { id: 'qday', name: '오늘의 주인', icon: 'flag', need: s => !!(s.life && (s.life.questDone || 0) >= 1) },
+    { id: 'pace', name: '페이스메이커', icon: 'heart', need: s => !!(s.life && s.life.limit && (s.life.limit.passes || 0) >= 1) },
+    { id: 'mate', name: '크루 메이트', icon: 'check', need: s => !!(s.life && s.life.coop && (s.life.coop.clears || 0) >= 1) },
+    { id: 'helper', name: '한 줄 구조대', icon: 'hand', need: s => !!(s.life && s.life.sos && (Object.keys(s.life.sos.peers || {}).length >= 1 || (s.life.sos.builds || 0) >= 1)) },
+    { id: 'far', name: '한 걸음 더', icon: 'eye', need: s => !!(s.life && s.life.sos && Object.keys(s.life.sos.dilemmas || {}).length >= 1) },
+    { id: 'dare', name: '첫 도전 스탬프', icon: 'spark', need: s => !!(s.life && (s.life.challengeStamps || 0) >= 1) }
   ],
 
   /* 내 아지트 방 소품 — x,y는 800×500 방 안 배치 좌표(왼쪽·바닥선), s는 크기 배율 */

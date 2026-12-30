@@ -38,7 +38,14 @@
     breaths: [], groundings: [], letters: [], labels: [], diary: [], music: [], storyLikes: [], storyNotes: {},
     days: {}, fortune: null, reportMeta: { org: '', memo: '' },
     games: { wait: { plays: 0, wins: 0, best: 0 }, focus: { plays: 0, bestAcc: 0, bestScore: 0 } },
-    coins: 0, room: { owned: [], placed: [], seeded: false }, capsules: [], nickAskCount: 0
+    coins: 0, room: { owned: [], placed: [], seeded: false }, capsules: [], nickAskCount: 0,
+    life: {
+      survival: {}, pattern: {},
+      quest: { date: null, size: 'normal', items: [] }, questLog: [], questPending: [], questDone: 0,
+      limit: { date: null, level: 0, passes: 0, line: '' },
+      coop: { plays: 0, clears: 0, lastRole: null, covers: 0 },
+      sos: { dilemmas: {}, peers: {}, builds: 0 }
+    }
   });
 
   let state;
@@ -2624,7 +2631,7 @@
   }
 
   /* ---------- views ---------- */
-  const views = ['home', 'workshop', 'play', 'gallery', 'story', 'mentor', 'me'];
+  const views = ['home', 'workshop', 'play', 'life', 'gallery', 'story', 'mentor', 'me'];
   let current = 'home';
   function showView(name, opts) {
     if (!views.includes(name)) name = 'home';
@@ -2639,6 +2646,7 @@
     if (name === 'play') renderWaitStats();
     if (name === 'gallery') renderGallery();
     if (name === 'story') renderStory();
+    if (name === 'life' && window.AZITLife) window.AZITLife.render();
     if (name === 'mentor') { renderChat(); renderFlip(); }
     if (name === 'me') { renderGoals(); renderBadges(); renderLetters(); renderLabels(); renderDiary(); renderPlaylist(); renderReport(); renderCapsules(); }
     if (name === 'home') { renderMember(); renderStampBoard(); renderGoals(); renderFortune(); renderRoom(); renderHook(); }
@@ -2647,7 +2655,7 @@
   }
 
   /* ---------- 바로 가기 · 딥링크 (?go=room|workshop|story|labels) ---------- */
-  const HOOK_TARGETS = ['room', 'workshop', 'story', 'labels'];
+  const HOOK_TARGETS = ['room', 'workshop', 'story', 'labels', 'survival', 'quest', 'sos'];
   function scrollToEl(el, pad) {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.pageYOffset - (pad == null ? 76 : pad);
@@ -2691,6 +2699,7 @@
     else if (t === 'workshop') { showView('workshop'); startQuickBake(); }
     else if (t === 'story') { storyTab = 'novel'; showView('story'); }
     else if (t === 'labels') { showView('me'); switchMe('keepsake'); focusLabels(); }
+    else if (t === 'survival' || t === 'quest' || t === 'sos') { window.__azitLifeTab = t; showView('life'); if (window.AZITLife) window.AZITLife.showTab(t); }
     ga('deep_link_open', { target: t, source: (opts && opts.source) || 'link' });
   }
 
@@ -3067,5 +3076,12 @@
     const h = location.hash.replace('#', '');
     if (state.profile && views.includes(h) && h !== current) showView(h);
   });
+  /* 다른 모듈(리얼 존 등)이 앱 상태와 도구를 쓸 수 있게 창구를 하나 연다 */
+  window.AZITBridge = {
+    get state() { return state; },
+    save: save, ga: ga, toast: toast, confetti: confetti, grantCoins: grantCoins, esc: esc, uid: uid, dkey: dkey, pick: pick,
+    showView: showView, refresh: refreshIdentity
+  };
+
   boot();
 })();
